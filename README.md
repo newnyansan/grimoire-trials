@@ -19,3 +19,5 @@ A 3D open-world magic game that runs in the browser.
 - Rescued soldiers, mages and healers fight beside you on the way home, then defend the settlement.
 - Settlements have towers and a Defense rank (0-10) that unlocks exploding shells, a frost crystal and chain lightning.
 - Themed waves, new enemies, boons, world events, day and night, wildlife, sound (M to mute).
+- Q and E are strong spells that use mana; left and right click are free quick spells (65% power).
+- Spells have elemental shapes, trails, impacts and magic circles. Trees and roofs in front of the camera turn see-through.
