@@ -13,3 +13,9 @@ A 3D open-world magic game that runs in the browser.
 **Controls:** WASD move · Space jump · Shift dash · Q, E, Left click, Right click = spells · hold R to overcharge · F to use buildings, campfires and crypts · melee and aiming are automatic
 
 3D character models: [KayKit Adventurers & Skeletons](https://kaylousberg.itch.io/kaykit-adventurers) by Kay Lousberg (CC0), thank you!
+
+## Living world update
+- Waves pause while you rest. After a defeat the waves step back (further each time in a row) and you get a Second Wind.
+- Rescued soldiers, mages and healers fight beside you on the way home, then defend the settlement.
+- Settlements have towers and a Defense rank (0-10) that unlocks exploding shells, a frost crystal and chain lightning.
+- Themed waves, new enemies, boons, world events, day and night, wildlife, sound (M to mute).

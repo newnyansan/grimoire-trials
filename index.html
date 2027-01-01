@@ -12,6 +12,7 @@ canvas{display:block}
 #mini{position:fixed;right:12px;top:12px;border:2px solid #c9a54a;border-radius:50%;background:#000;box-shadow:0 6px 24px rgba(0,0,0,.5)}
 #back{position:fixed;right:12px;top:184px;color:#c9a54a;font-size:13px}
 #banner{position:fixed;left:0;right:0;top:20%;text-align:center;font:800 34px system-ui,sans-serif;letter-spacing:2px;color:#ffd700;text-shadow:0 3px 0 #000,0 0 18px rgba(255,200,80,.6);pointer-events:none;opacity:0;transition:opacity .4s}
+#boons{display:none;position:fixed;right:12px;top:210px;width:250px;pointer-events:none}#boons h3{margin:0 0 6px;color:#ffd27a;text-shadow:0 1px 4px #000}#boons div{background:rgba(30,24,50,.92);border:2px solid #c9a54a;border-radius:10px;padding:8px 10px 8px 42px;margin-bottom:8px;position:relative}#boons div b{position:absolute;left:10px;top:10px;color:#1a1428;background:#ffd27a;border-radius:5px;padding:1px 8px}#boons strong{display:block;color:#ffe9a0}#boons span{font-size:12px}
 #zone{position:fixed;left:0;right:0;bottom:122px;font-size:15px;text-align:center;color:#ffe9a0;text-shadow:0 1px 4px #000;pointer-events:none}
 #help{position:fixed;left:0;right:0;bottom:10px;text-align:center;font-size:12px;color:#d8d0e8;text-shadow:0 1px 3px #000;pointer-events:none}
 #cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border:1px solid rgba(255,255,255,.7);border-radius:50%;pointer-events:none}
@@ -22,8 +23,8 @@ a{color:#c9a54a}
 </style></head><body>
 <div id="hud"><div id="nm"></div><div class="bar"><i id="hpb"></i></div><div class="bar"><i id="mpb" style="background:#4a8fd9"></i></div><div class="bar"><i id="xpb" style="background:#c9a54a"></i></div><div id="info"></div><div id="skills"></div></div>
 <canvas id="mini" width="160" height="160"></canvas>
-<div id="banner"></div><div id="zone"></div><div id="cross"></div>
-<div id="help">Click to control the camera · <b>WASD</b> move · <b>Space</b> jump · <b>Shift</b> dash · <b>Q · E · Left click · Right click</b> your build's spells · hold <b>R</b> to overcharge · melee and aiming are automatic · press <b>F</b> at buildings, campfires and crypts · rescue villagers with a <b>Help!</b> sign · <b>Esc</b> frees the mouse</div>
+<div id="banner"></div><div id="boons"></div><div id="zone"></div><div id="cross"></div>
+<div id="help">Click to control the camera · <b>WASD</b> move · <b>Space</b> jump · <b>Shift</b> dash · <b>Q · E · Left click · Right click</b> your build's spells · hold <b>R</b> to overcharge · melee and aiming are automatic · <b>1 2 3</b> pick boons · <b>M</b> sound · press <b>F</b> at buildings, campfires and crypts · rescue allies with a <b>Help!</b> sign · <b>Esc</b> frees the mouse</div>
 <div id="start"><div><h1>Grimoire Trials</h1><p id="who"></p>
 <p>Explore five regions around the town, survive endless waves that grow stronger, and rest inside the glowing <b>safe zones</b>: enemies can't enter them, and you heal there.</p>
 <p>Your equipped build's spells are on Q, E, left click and right click, and the XP, levels, materials and merit stars you earn here are saved to your grimoire.</p>
@@ -192,7 +193,7 @@ function villTick(dt){for(const v of villagers){let anim='Idle',to=null;if(v.rol
   let dest=null,fight=null;
   if(th){fight=th;const dd=Math.hypot(th.x-v.x,th.z-v.z)||1;dest=[th.x-(th.x-v.x)/dd*(th.r+1.3),th.z-(th.z-v.z)/dd*(th.r+1.3)]}else if(walled&&!amIn)dest=[v.cx+Math.cos(v.a)*5,v.cz+Math.sin(v.a)*5];
   if(dest){const tg=via(dest[0],dest[1]),dx=tg[0]-v.x,dz=tg[1]-v.z,d=Math.hypot(dx,dz);
-    if(fight&&Math.hypot(fight.x-v.x,fight.z-v.z)<fight.r+2.2){v.face=Math.atan2(fight.x-v.x,fight.z-v.z);anim='1H_Melee_Attack_Chop';v.atk=(v.atk||0)-dt;if(v.atk<=0){v.atk=1;hurt(fight,4+S.lv)}}
+    if(fight&&Math.hypot(fight.x-v.x,fight.z-v.z)<fight.r+2.2){v.face=Math.atan2(fight.x-v.x,fight.z-v.z);anim='1H_Melee_Attack_Chop';v.atk=(v.atk||0)-dt;if(v.atk<=0){v.atk=1;hurt(fight,(4+S.lv)*tpow(vz))}}
     else if(d>.3){const st=Math.min(d,4.4*dt);v.x+=dx/d*st;v.z+=dz/d*st;collide(v,.5);v.face=Math.atan2(dx,dz);anim='Running_A'}
     if(v.R){play(v.R,anim);v.R.mixer.update(dt)}else{v.ph+=dt*9;animWalk(v,v.ph,.6)}v.g.position.set(v.x,H(v.x,v.z),v.z);v.g.rotation.y+=(((v.face-v.g.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*8);continue}
   if(v.role==='patrol'){const z=ZONES.find(z=>z.x===v.cx&&z.z===v.cz),zr=z?z.r:20;v.a+=dt*.1;to=[v.cx+Math.cos(v.a)*(zr-3),v.cz+Math.sin(v.a)*(zr-3)]}
@@ -207,7 +208,7 @@ function villTick(dt){for(const v of villagers){let anim='Idle',to=null;if(v.rol
   v.g.position.set(v.x,H(v.x,v.z),v.z);v.g.rotation.y+=(((v.face-v.g.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*6)}}
 const cam={yaw:0,pitch:.38,dist:14};
 const keys={};let locked=false;
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=1;if(k===' ')e.preventDefault();if(e.repeat)return;if(k==='q')castSlot(0);if(k==='e')castSlot(1);if(k==='shift')dash();if(k==='f'){if(nearCamp!=null)openTown(nearCamp);else if(nearHouse)openMenu(nearHouse.menu);else if(nearCrypt)startCrypt(nearCrypt)}});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=1;if(k===' ')e.preventDefault();if(e.repeat)return;if(k==='q')castSlot(0);if(k==='e')castSlot(1);if(k==='shift')dash();if(k==='1'||k==='2'||k==='3')pickBoon(+k-1);if(k==='m'){muted=!muted;try{localStorage.setItem('grimoire3d_mute',muted?'1':'0')}catch(x){}banner(muted?'Sound off':'Sound on')}if(k==='f'){if(nearCamp!=null)openTown(nearCamp);else if(nearHouse)openMenu(nearHouse.menu);else if(nearCrypt)startCrypt(nearCrypt)}});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
 renderer.domElement.addEventListener('mousedown',e=>{if(!locked){renderer.domElement.requestPointerLock();return}if(e.button===0)castSlot(2);if(e.button===2)castSlot(3)});
 renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
@@ -228,7 +229,7 @@ const spellCol=s=>EL_COL[s.el||EL]||ECOL;
 const familiars=[],orbs=[],traps=[];
 function castSlot(i){const s=SP[i];if(!s||P.dead||$('start')||CD[i]>0)return;if(zoneAt(P.x,P.z)){banner('No spells inside a safe zone');return}const oc=!!keys.r,ovf=P.hp<P.hpMax*.2&&S.lv>=5,cost=Math.round(s.cost*(oc?2:1));
   if(P.mp<cost)return;P.mp-=cost;CD[i]=(s.cd||0)+.6;P.castT=.3;if(PM)oneShot(PM,'Spellcast_Shoot',.4);
-  const pw=Math.round(s.power*(oc?2:1)*(ovf?1.5:1)*(1+.03*rankIdx())),col=spellCol(s),fx=s.fx||[],from=new THREE.Vector3(P.x,P.y+1.9,P.z);if(oc)banner('Overcharge!');
+  sfx('cast');const pw=Math.round(s.power*(1+.2*bn('pow'))*(wind()?1.5:1)*(oc?2:1)*(ovf?1.5:1)*(1+.03*rankIdx())),col=spellCol(s),fx=s.fx||[],from=new THREE.Vector3(P.x,P.y+1.9,P.z);if(oc)banner('Overcharge!');
   if(s.kind==='heal'){P.hp=Math.min(P.hpMax,P.hp+pw);burst(from,'#4caf7d',24,6);num(new THREE.Vector3(P.x,P.y+3.4,P.z),'+'+pw,'#7dff9a')}
   else if(s.kind==='shield'){P.sh+=pw;burst(from,'#4a8fd9',20,5);num(new THREE.Vector3(P.x,P.y+3.4,P.z),'+'+pw+' shield','#9ad7ff')}
   else if(s.kind==='summon'){if(familiars.length>=2)killFam(familiars[0]);const m=new THREE.Mesh(new THREE.IcosahedronGeometry(.4,0),mat(col,{emissive:col,emissiveIntensity:1}));scene.add(m);familiars.push({m,l:12,cd:.5,dmg:pw,col})}
@@ -251,27 +252,32 @@ function applyHit(e,info){if(info.dot){e.dot=Math.round(info.dmg*.6);e.dotT=3;nu
     beamFx(new THREE.Vector3(cur.x,cur.y+cur.cy,cur.z),new THREE.Vector3(nx.x,nx.y+nx.cy,nx.z),'#9ad7ff');applyHit(nx,{...info,dmg:Math.round(info.dmg*.6),sub:1});cur=nx}}
   if(fx.includes('freeze'))e.frz=2*L;else if(fx.includes('slow'))e.slw=4*L;
   const k=info.fx.includes('pull')?-14:info.fx.includes('push')?14:0;if(k){const dx=e.x-P.x,dz=e.z-P.z,dd=Math.hypot(dx,dz)||1;e.kx=dx/dd*k;e.kz=dz/dd*k}}
-function dash(){if(P.dashCd>0||P.mp<6||P.dead)return;P.mp-=6;P.dashT=.18;P.dashCd=.9;P.inv=Math.max(P.inv,.3)}
+function dash(){if(P.dashCd>0||P.mp<6||P.dead)return;P.mp-=6;P.dashT=.18;P.dashCd=.9;P.inv=Math.max(P.inv,.3);if(bn('nova')&&!zoneAt(P.x,P.z)){ring(P.x,P.z,6,ECOL);for(const e of [...enemies])if(Math.hypot(e.x-P.x,e.z-P.z)<6)hurt(e,(10+S.lv*3)*bn('nova'))}}
 
 // ---------- stranded villagers, defender mages, crypts ----------
 const strand=[];
-function spawnStrand(){let x,z,tr=0;do{const a=Math.random()*6.283,d=70+Math.random()*170;x=Math.cos(a)*d;z=Math.sin(a)*d}while((zoneAt(x,z)||Math.abs(x)>HALF-15||Math.abs(z)>HALF-15)&&tr++<20);
-  const Rg=MODELS.knight?rig('knight',1.1,'#c8a878',.45):null,g=Rg?Rg.g:makeMage('#7a6a5a','#4a3a2a','#e8b888').g;scene.add(g);const mk=sign('Help!',0,0,0);mk.scale.set(3,.7,1);scene.add(mk);
-  strand.push({x,z,R:Rg,g,mk,follow:false,face:0})}
-function strandTick(dt){while(strand.length<3)spawnStrand();for(const s of [...strand]){let moving=false;
-  if(!s.follow&&!P.dead&&Math.hypot(s.x-P.x,s.z-P.z)<3.5){s.follow=true;banner('A stranded villager follows you. Lead them to a settlement!')}
-  if(s.follow){const dx=P.x-s.x,dz=P.z-s.z,d=Math.hypot(dx,dz);if(d>3){const st=Math.min(d-3,(d>12?13:9)*dt);s.x+=dx/d*st;s.z+=dz/d*st;collide(s,.5);s.face=Math.atan2(dx,dz);moving=true}
-    const zi=ZONES.findIndex(z=>z.rev!==false&&Math.hypot(s.x-z.x,s.z-z.z)<z.r+3);if(zi>=0){rescue(s,zi);continue}}
-  const gy=H(s.x,s.z);s.g.position.set(s.x,gy,s.z);s.g.rotation.y=s.face;s.mk.position.set(s.x,gy+3.6+Math.sin(performance.now()/300)*.2,s.z);s.mk.visible=!s.follow;
-  if(s.R){play(s.R,moving?(Math.hypot(P.x-s.x,P.z-s.z)>12?'Running_A':'Walking_A'):(s.follow?'Idle':'Sit_Floor_Idle'));s.R.mixer.update(dt)}}}
-function rescue(s,zi){scene.remove(s.g);scene.remove(s.mk);strand.splice(strand.indexOf(s),1);TW[zi].mages=(TW[zi].mages||0)+1;applyTowns();S.gold=(S.gold||0)+20;gainXP(Math.round(20*mult));
-  banner('Villager rescued! They join '+ZONES[zi].n+' as a defender mage (+20 gold)');ring(ZONES[zi].x,ZONES[zi].z,ZONES[zi].r,'#8fd0ff');persist()}
-function mageTick(v,dt){const vz=ZONES.find(z=>z.x===v.cx&&z.z===v.cz)||{r:20},th=enemies.find(e=>Math.hypot(e.x-v.cx,e.z-v.cz)<vz.r+18);let anim='Idle',to;v.a=(v.a||v.i)+dt*.05;
+function addStrand(x,z,kind,event){const K=AK[kind],Rg=MODELS[K.m]?rig(K.m,1.1,K.col,.45):null,g=Rg?Rg.g:makeMage(K.col,'#4a3a2a','#e8b888').g;scene.add(g);const mk=sign(event?K.n:'Help! '+K.n,0,0,0);mk.scale.set(3.6,.8,1);scene.add(mk);const hp=60+S.lv*12;
+  const s={x,z,R:Rg,g,mk,kind,follow:false,ev:event||null,active:!!event,face:0,hp,hpMax:hp,down:0};strand.push(s);return s}
+function dropStrand(s){scene.remove(s.g);scene.remove(s.mk);strand.splice(strand.indexOf(s),1)}
+function spawnStrand(){let x,z,tr=0;do{const a=Math.random()*6.283,d=70+Math.random()*170;x=Math.cos(a)*d;z=Math.sin(a)*d}while((zoneAt(x,z)||Math.abs(x)>HALF-15||Math.abs(z)>HALF-15)&&tr++<20);addStrand(x,z,['sol','mages','sol','heals'][Math.random()*4|0])}
+function strandTick(dt){while(strand.filter(s=>!s.follow&&!s.ev).length<3)spawnStrand();for(const s of [...strand]){let anim='Sit_Floor_Idle';s.active=s.follow||!!s.ev;
+  if(!s.active&&!P.dead&&Math.hypot(s.x-P.x,s.z-P.z)<3.5){s.follow=s.active=true;sfx('good');banner('A lost '+AK[s.kind].n.toLowerCase()+' joins you and will fight on the way to a settlement!')}
+  if(s.R&&s.R.lock>0)s.R.lock-=dt;
+  if(s.down>0){s.down-=dt;if(s.down<=0)s.hp=s.hpMax}
+  else if(s.active){anim='Idle';const dx=P.x-s.x,dz=P.z-s.z,d=Math.hypot(dx,dz);if(s.follow&&d>70){s.x=P.x-Math.sin(P.face)*4;s.z=P.z-Math.cos(P.face)*4}
+    const f=d<22||s.ev?allyFight(s,dt):null;if(f)anim=f;
+    else if(s.follow){const gap=3+strand.indexOf(s)%4;if(d>gap){const st=Math.min(d-gap,(d>12?14:9.5)*dt);s.x+=dx/d*st;s.z+=dz/d*st;collide(s,.5);s.face=Math.atan2(dx,dz);anim=d>gap+.4?'Running_A':'Idle'}}
+    if(s.follow&&!enemies.some(e=>Math.hypot(e.x-s.x,e.z-s.z)<12)){s.hp=Math.min(s.hpMax,s.hp+s.hpMax*.05*dt);const zi=ZONES.findIndex(z=>z.rev!==false&&Math.hypot(s.x-z.x,s.z-z.z)<z.r+3);if(zi>=0){rescue(s,zi);continue}}}
+  const gy=H(s.x,s.z);s.g.position.set(s.x,gy,s.z);s.g.rotation.y+=(((s.face-s.g.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*9);s.mk.position.set(s.x,gy+3.6+Math.sin(performance.now()/300)*.2,s.z);s.mk.visible=!s.follow;
+  if(s.R){if(s.R.lock<=0)play(s.R,anim);s.R.mixer.update(dt)}}}
+function rescue(s,zi){dropStrand(s);const T=TW[zi];T[s.kind]=(T[s.kind]||0)+1;applyTowns();S.gold=(S.gold||0)+20;gainXP(Math.round(20*mult));
+  banner(AK[s.kind].n+' rescued! They now defend '+ZONES[zi].n+' (+20 gold)');ring(ZONES[zi].x,ZONES[zi].z,ZONES[zi].r,'#8fd0ff');persist()}
+function mageTick(v,dt){const vz=ZONES.find(z=>z.x===v.cx&&z.z===v.cz)||{r:20};if(v.healer&&(v.ht=(v.ht||0)-dt)<=0&&!P.dead&&P.hp<P.hpMax&&Math.hypot(P.x-v.x,P.z-v.z)<30){v.ht=3;const h=Math.round(P.hpMax*.04);P.hp=Math.min(P.hpMax,P.hp+h);num(new THREE.Vector3(P.x,P.y+3.4,P.z),'+'+h,'#7dff9a');beamFx(new THREE.Vector3(v.x,H(v.x,v.z)+2,v.z),new THREE.Vector3(P.x,P.y+1.5,P.z),'#7dff9a')}const th=enemies.find(e=>Math.hypot(e.x-v.cx,e.z-v.cz)<vz.r+18);let anim='Idle',to;v.a=(v.a||v.i)+dt*.05;
   if(th){const a=Math.atan2(th.z-v.cz,th.x-v.cx)+(v.i%3-1)*.3;to=[v.cx+Math.cos(a)*(vz.r-4),v.cz+Math.sin(a)*(vz.r-4)]}else to=[v.cx+Math.cos(v.a)*7,v.cz+Math.sin(v.a)*7];
   const dx=to[0]-v.x,dz=to[1]-v.z,d=Math.hypot(dx,dz);
   if(d>.4){const st=Math.min(d,(th?4:1.8)*dt);v.x+=dx/d*st;v.z+=dz/d*st;collide(v,.5);v.face=Math.atan2(dx,dz);anim=th?'Running_A':'Walking_A'}
   else if(th){v.face=Math.atan2(th.x-v.x,th.z-v.z);anim='Spellcasting';v.atk=(v.atk||0)-dt;if(v.atk<=0){v.atk=1.6;const from=new THREE.Vector3(v.x,H(v.x,v.z)+2,v.z),dir=new THREE.Vector3(th.x-v.x,th.y+th.cy-from.y,th.z-v.z).normalize();
-    shoot(from,dir,34,.3,'#8fd0ff',false,{dmg:5+Math.round(S.lv*1.5),fx:[],dot:false})}}
+    shoot(from,dir,34,.3,'#8fd0ff',false,{dmg:Math.round((5+S.lv*1.5)*tpow(vz)),fx:[],dot:false})}}
   if(v.R){play(v.R,anim);v.R.mixer.update(dt)}v.g.position.set(v.x,H(v.x,v.z),v.z);v.g.rotation.y+=(((v.face-v.g.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*8)}
 const CRYPTS=[{x:120,z:-110},{x:-120,z:120},{x:110,z:140},{x:-140,z:-110}].map(c=>{const y=H(c.x,c.z),g=new THREE.Group();
   const base=new THREE.Mesh(new THREE.CylinderGeometry(7,7.5,.6,24),tmat('brick',6,1,'#8a80a0'));base.position.y=.3;base.receiveShadow=true;g.add(base);
@@ -282,7 +288,7 @@ const CRYPTS=[{x:120,z:-110},{x:-120,z:120},{x:110,z:140},{x:-140,z:-110}].map(c
   return Object.assign(c,{g,L,active:false,wave:0,cd:0})});
 function startCrypt(c){if(c.active||c.cd>0)return;c.active=true;c.wave=0;banner('The Forgotten Crypt awakens!')}
 function cryptTick(dt){for(const c of CRYPTS){if(c.cd>0)c.cd-=dt;c.L.intensity=c.active?80+Math.sin(performance.now()/120)*30:c.cd>0?8:50;if(!c.active)continue;
-  if(Math.hypot(c.x-P.x,c.z-P.z)>90||P.dead){c.active=false;c.cd=30;for(const e of [...enemies])if(e.crypt===c){kill(e);kills--}banner('You left the crypt. It falls silent.');continue}
+  if(Math.hypot(c.x-P.x,c.z-P.z)>90||P.dead){c.active=false;c.cd=30;for(const e of [...enemies])if(e.crypt===c)vanish(e);banner('You left the crypt. It falls silent.');continue}
   if(enemies.some(e=>e.crypt===c))continue;c.wave++;
   if(c.wave<=3){const types=['minion','runner','wisp','brute'];for(let i=0;i<4+c.wave*2;i++){spawn(types[Math.floor(Math.random()*(c.wave+1))],false,c);enemies[enemies.length-1].crypt=c}banner('Crypt wave '+c.wave+'/3')}
   else if(c.wave===4){spawn('brute',true,c);enemies[enemies.length-1].crypt=c;banner('The Crypt Guardian rises!')}
@@ -290,7 +296,7 @@ function cryptTick(dt){for(const c of CRYPTS){if(c.cd>0)c.cd-=dt;c.L.intensity=c
     for(let i=0;i<3;i++){const f=roll3(.6);S.pageP[f.trait]=(S.pageP[f.trait]||0)+f.rar+1}S.stars+=3;burst(new THREE.Vector3(c.x,H(c.x,c.z)+2,c.z),'#ffd700',60,12);
     S.cr3=S.cr3||[];{const ci=CRYPTS.indexOf(c);if(!S.cr3[ci]){S.cr3[ci]=1;S.shards3=(S.shards3||0)+1;setTimeout(()=>banner('Seal Shard recovered! ('+S.shards3+'/4)'),2600)}}banner('Crypt cleared! +60 gold, +6 '+m+', +1 Seal Fragment, 3 page fragments, +3 ★');persist()}}}
 // ---------- quests, citadel, raids, specials, spell grants ----------
-const QUESTS=[['Defeat 15 enemies',()=>(S.tk||0)>=15,30],['Pick up 3 grimoire page fragments',()=>(S.tf||0)>=3,30],['Rescue a stranded villager (look for a Help! sign)',()=>TW.some(x=>x.mages),40],
+const QUESTS=[['Defeat 15 enemies',()=>(S.tk||0)>=15,30],['Pick up 3 grimoire page fragments',()=>(S.tf||0)>=3,30],['Rescue a stranded villager (look for a Help! sign)',()=>TW.some(x=>x.mages||x.sol||x.heals),40],
  ['Upgrade Ember Camp to a Village',()=>TW[1].lv>=1,50],['Clear a Forgotten Crypt (purple on the minimap)',()=>(S.shards3||0)>=1,60],['Grow Ember Camp into a Town to reveal Frostpeak',()=>TW[1].lv>=2,80],
  ['Recover all 4 Seal Shards from the crypts',()=>(S.shards3||0)>=4,120],['Defeat Archmage Veyl at the Hollow Citadel (pink beacon)',()=>!!S.veyl,0]];
 function questText(){const i=S.q3||0;return i>=QUESTS.length?'All quests complete! Keep growing your cities.':QUESTS[i][0]+' ('+(i+1)+'/'+QUESTS.length+')'}
@@ -298,10 +304,11 @@ function questTick(){if(!HAS_SAVE)return;let i=S.q3||0;while(i<QUESTS.length&&QU
 const CIT={x:-240,z:-60,spawned:0};{const y=H(CIT.x,CIT.z);CIT.m=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,70,12,1,true),new THREE.MeshBasicMaterial({color:'#ff60ff',transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false}));
   CIT.m.position.set(CIT.x,y+35,CIT.z);scene.add(CIT.m);CIT.s=sign('Hollow Citadel',CIT.x,y+6,CIT.z);scene.add(CIT.s)}
 function citTick(){const open=(S.shards3||0)>=4&&!S.veyl;CIT.m.visible=CIT.s.visible=open;if(open&&!CIT.spawned&&Math.hypot(P.x-CIT.x,P.z-CIT.z)<16){CIT.spawned=1;spawnSpecial('veyl')}}
-let raidT=150,raid=null;
-function raidTick(dt){if(raid!=null){if(!enemies.some(e=>e.rz)){S.gold=(S.gold||0)+40;S.stars+=1;banner(ZONES[raid].n+' defended! +40 gold, +1 ★');raid=null;persist()}return}
-  raidT-=dt;if(raidT>0)return;raidT=200;const cand=ZONES.map((z,i)=>i).filter(i=>i>0&&ZONES[i].rev&&TW[i].lv>=1);if(!cand.length)return;const i=cand[Math.floor(Math.random()*cand.length)],z=ZONES[i];
-  for(let k=0;k<6+TW[i].lv*2;k++){const a=k/(6+TW[i].lv*2)*6.283;spawn(['minion','runner','brute'][k%3],false,{x:z.x+Math.cos(a)*(z.r+10),z:z.z+Math.sin(a)*(z.r+10)});enemies[enemies.length-1].rz=z}raid=i;banner('⚠ '+z.n+' is under attack! Defend it!')}
+let raidT=150,raid=null,raidL=0;
+function raidTick(dt){if(raid!=null){if(!enemies.some(e=>e.rz)){S.gold=(S.gold||0)+40;S.stars+=1;const g=15*Math.min(S.raidsW||0,12);S.raidsW=(S.raidsW||0)+1;S.gold+=g;sfx('good');banner(ZONES[raid].n+' defended! +'+(40+g)+' gold, +1 ★');raid=null;persist()}
+    else if((raidL-=dt)<=0){const l=Math.round((S.gold||0)*.1);S.gold=(S.gold||0)-l;for(const e of [...enemies])if(e.rz)vanish(e);banner('Raiders looted '+ZONES[raid].n+' and fled (-'+l+' gold). Strengthen its defenses!');raid=null;persist()}return}
+  raidT-=dt;if(raidT>0)return;raidT=200;const cand=ZONES.map((z,i)=>i).filter(i=>ZONES[i].rev&&TW[i].lv>=1);if(!cand.length)return;const i=cand[Math.floor(Math.random()*cand.length)],z=ZONES[i];
+  const N=6+TW[i].lv*2+Math.min(S.raidsW||0,8);raidL=150;for(let k=0;k<N;k++){const a=k/N*6.283;spawn(['minion','runner','brute','bomber'][k%4],k===0&&(S.raidsW||0)%3===2,{x:z.x+Math.cos(a)*(z.r+10),z:z.z+Math.sin(a)*(z.r+10)});enemies[enemies.length-1].rz=z}raid=i;banner('⚠ '+z.n+' is under attack! Defend it!')}
 function spawnSpecial(kind){const at={x:P.x+Math.sin(P.face)*24,z:P.z+Math.cos(P.face)*24};spawn('brute',true,at);const e=enemies[enemies.length-1];e.special=kind;e.T={...e.T,ranged:1};
   const k=kind==='veyl'?4:kind==='awaken'?2.5:1.5+(S.rivalWins||0)*.4;e.hp=e.hpMax=Math.round(e.hpMax*k);e.dmg=Math.round(e.dmg*(kind==='veyl'?1.6:1.2));
   banner(kind==='veyl'?'Archmage Veyl descends!':kind==='awaken'?'Your shadow emerges. Defeat it to awaken!':'Rival Kael challenges you!')}
@@ -331,14 +338,14 @@ function fragTick(dt){while(frags3.length<14)spawnFrag3();const now=performance.
 // ---------- settlements: Camp → Village → Town → City ----------
 const TITLES=['Camp','Village','Town','City'],RADII=[13,17,22,28];
 const COST=[null,{gold:30,mat:5},{gold:80,mat:12},{gold:200,mat:25,seal:2}];
-const UNLOCK=['a safe place to rest','fast travel between settlements','a Guild Hall with your grimoire menus, and it reveals the next region','a defense tower that shoots nearby enemies, and +10% XP in this region'];
+const UNLOCK=['a safe place to rest','fast travel between settlements and a watchtower that shoots enemies','a Guild Hall with your grimoire menus, stone walls with 2 towers, and it reveals the next region','4 towers, and +10% XP in this region'];
 const ZMAT=i=>['Verdant Seed','Ember Shard','Frost Core','Sky Feather','Spirit Dust'][biome(ZONES[i].x,ZONES[i].z)];
 S.towns3d=S.towns3d||[{lv:2},{lv:0},{lv:0},{lv:0},{lv:0}];const TW=S.towns3d;
 function zname(i){const lv=TW[i].lv;return i===0?(lv>=3?'City of Beginnings':'Town of Beginnings'):ZONES[i].b+' '+TITLES[lv]}
 const revealedZ=i=>i<=1||TW[i-1].lv>=2;
-function applyTowns(){ZONES.forEach((z,i)=>{z.rev=revealedZ(i);z.mn=z.mn||0;if(z.rev)while(z.mn<(TW[i].mages||0)){addVillager(z.x,z.z,'mage',z.mn+3);z.mn++}if(i>0&&z.rev){z.vn=z.vn||0;const want=[0,1,2,3][TW[i].lv];while(z.vn<want){addVillager(z.x,z.z,['patrol','worker','sit'][z.vn],z.vn+i);z.vn++}}z.n=zname(i);z.base.visible=z.rev;const lv=TW[i].lv;z.r=i===0?(lv>=3?30:24):RADII[lv];
+function applyTowns(){ZONES.forEach((z,i)=>{z.rev=revealedZ(i);z.mn=z.mn||0;if(z.rev)while(z.mn<(TW[i].mages||0)){addVillager(z.x,z.z,'mage',z.mn+3);z.mn++}if(z.rev){z.sn=z.sn||0;while(z.sn<(TW[i].sol||0)){const v=addVillager(z.x,z.z,'patrol',z.sn);v.a=z.sn*2.4;z.sn++}z.hn=z.hn||0;while(z.hn<(TW[i].heals||0)){addVillager(z.x,z.z,'mage',z.hn+5).healer=1;z.hn++}}if(i>0&&z.rev){z.vn=z.vn||0;const want=[0,1,2,3][TW[i].lv];while(z.vn<want){addVillager(z.x,z.z,['patrol','worker','sit'][z.vn],z.vn+i);z.vn++}}z.n=zname(i);z.base.visible=z.rev;const lv=TW[i].lv;z.r=i===0?(lv>=3?30:24):RADII[lv];
   z.ring.geometry.dispose();z.ring.geometry=new THREE.RingGeometry(z.r-.7,z.r,96);z.light.distance=z.r*2.6;buildTown(i)})}
-function buildTown(i){const z=ZONES[i],lv=TW[i].lv;if(z.grp)z.base.remove(z.grp);const g=new THREE.Group();z.obs=[];
+function buildTown(i){const z=ZONES[i],lv=TW[i].lv;if(z.grp)z.base.remove(z.grp);const g=new THREE.Group();z.obs=[];z.towers=[];
   const add=(m,x,zz,r)=>{m.position.x+=z.x+x;m.position.z+=z.z+zz;m.position.y+=H(z.x+x,z.z+zz);m.castShadow=m.receiveShadow=true;g.add(m);if(r)z.obs.push({x:z.x+x,z:z.z+zz,r})};
   if(i!==0){if(lv===0)for(let k=0;k<3;k++){const a=k/3*6.283+.5,tn=new THREE.Mesh(new THREE.ConeGeometry(1.8,2.6,6),mat(['#a0603a','#6a7a3a','#7a4a6a'][k]));tn.position.y=1.3;add(tn,Math.cos(a)*6,Math.sin(a)*6,1.8)}
     else{const nh=[0,4,6,8][lv],rad=[0,9,12,15][lv];for(let k=0;k<nh;k++){const a=k/nh*6.283+.4,hx=Math.cos(a)*rad,hz=Math.sin(a)*rad;
@@ -351,26 +358,38 @@ function buildTown(i){const z=ZONES[i],lv=TW[i].lv;if(z.grp)z.base.remove(z.grp)
     z.gates=gates;
     for(let k=0;k<4;k++){const a=k/4*6.283+.45,tx=Math.cos(a)*Rr,tz=Math.sin(a)*Rr,tw=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.7,7,12),tmat('brick',3,2));tw.position.y=3.5;add(tw,tx,tz,1.7);
       for(let m=0;m<6;m++){const ma=m/6*6.283,mr=new THREE.Mesh(new THREE.BoxGeometry(.6,.6,.6),bm);mr.position.set(Math.cos(ma)*1.3,7.3,Math.sin(ma)*1.3);add(mr,tx,tz)}
-      const cp=new THREE.Mesh(new THREE.ConeGeometry(1.9,2.4,12),tmat('shingle',2,1));cp.position.y=8.8;add(cp,tx,tz);if(k===0)z.tower={x:z.x+tx,z:z.z+tz}}}
+      const cp=new THREE.Mesh(new THREE.ConeGeometry(1.9,2.4,12),tmat('shingle',2,1));cp.position.y=8.8;add(cp,tx,tz);z.towers.push({x:z.x+tx,z:z.z+tz,y:8})}}
+  if(lv===1){const tx=Math.cos(.8)*(z.r+.5),tz=Math.sin(.8)*(z.r+.5);for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const q=new THREE.Mesh(new THREE.CylinderGeometry(.14,.18,5,6),mat('#6a4a2a'));q.position.set(a*.9,2.5,b*.9);add(q,tx,tz)}const fl=new THREE.Mesh(new THREE.BoxGeometry(2.8,.3,2.8),tmat('wood',1,1));fl.position.y=5;add(fl,tx,tz,1.6);const rf=new THREE.Mesh(new THREE.ConeGeometry(2.3,1.7,4),tmat('shingle',2,1));rf.position.y=7.8;rf.rotation.y=Math.PI/4;add(rf,tx,tz);z.towers.push({x:z.x+tx,z:z.z+tz,y:6.2})}
+  if(TW[i].def>=5){const c=new THREE.Mesh(new THREE.OctahedronGeometry(1.1,0),mat('#9ee7ff',{emissive:'#60c0ff',emissiveIntensity:1}));c.position.y=6.5;add(c,0,0)}
   if(lv>=3){const kp=new THREE.Mesh(new THREE.BoxGeometry(7,8,7),tmat('brick',4,4));kp.position.y=4;add(kp,0,8,4.6);
     for(const[dx,dz]of[[-3.5,4.5],[3.5,4.5],[-3.5,11.5],[3.5,11.5]]){const tt=new THREE.Mesh(new THREE.CylinderGeometry(1,1.1,10,8),mat('#7a7484'));tt.position.y=5;add(tt,dx,dz);const cc=new THREE.Mesh(new THREE.ConeGeometry(1.5,2.4,8),mat('#5a2a3a'));cc.position.y=11.2;add(cc,dx,dz)}
     const fl=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.3),new THREE.MeshStandardMaterial({color:ECOL,side:THREE.DoubleSide,emissive:ECOL,emissiveIntensity:.3}));fl.position.set(1.1,13.4,0);add(fl,0,8);
     const pole=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,4,6),mat('#ddd'));pole.position.y=12;add(pole,0,8)}
   z.grp=g;z.base.add(g)}
 function xpBonus(e){return ZONES.some((z,i)=>z.rev&&TW[i].lv>=3&&biome(z.x,z.z)===biome(e.x,e.z))?1.1:1}
-function towersTick(dt){ZONES.forEach((z,i)=>{if(!z.rev||TW[i].lv<3||!z.tower)return;z.tcd=(z.tcd||0)-dt;if(z.tcd>0)return;const e=enemies.find(e=>Math.hypot(e.x-z.x,e.z-z.z)<z.r+16);if(!e)return;z.tcd=1.2;
-  const from=new THREE.Vector3(z.tower.x,H(z.tower.x,z.tower.z)+8,z.tower.z),dir=new THREE.Vector3(e.x-from.x,e.y+e.cy-from.y,e.z-from.z).normalize();shoot(from,dir,45,.45,'#ffd27a',false,{dmg:10+S.lv*3,fx:[],dot:false})})}
+// town defense: settlement level adds towers, defense rank (0-10) makes everyone stronger and unlocks magic
+const DEFN={1:'stronger guards and towers',3:'towers fire exploding shells',5:'a frost crystal that slows and pushes enemies back',7:'towers fire chain lightning',10:'the frost crystal also blasts every enemy near the walls'};
+const defCost=r=>({gold:25+20*r,mat:3+2*r}),towerN=i=>[0,1,2,4][TW[i].lv];
+function tpow(z){const i=ZONES.indexOf(z);return i<0?1:(1+.35*(TW[i].def||0))*(1+.25*TW[i].lv)*(1+.3*bn('ally'))*Math.sqrt(mult)}
+function towersTick(dt){ZONES.forEach((z,i)=>{if(!z.rev||!z.towers)return;const def=TW[i].def||0,near=enemies.filter(e=>Math.hypot(e.x-z.x,e.z-z.z)<z.r+22);if(!near.length)return;
+  z.towers.slice(0,towerN(i)).forEach((t,k)=>{t.cd=(t.cd==null?k*.3:t.cd)-dt;if(t.cd>0)return;const e=near.filter(e=>!e.gone).sort((a,b)=>Math.hypot(a.x-t.x,a.z-t.z)-Math.hypot(b.x-t.x,b.z-t.z))[0];if(!e)return;t.cd=1.4;
+    const from=new THREE.Vector3(t.x,H(t.x,t.z)+t.y,t.z);shoot(from,new THREE.Vector3(e.x-from.x,e.y+e.cy-from.y,e.z-from.z).normalize(),48,.45,def>=7?'#ffe14d':def>=3?'#ff8040':'#ffd27a',false,{dmg:Math.round((8+S.lv*2)*tpow(z)),fx:def>=7?['area','chain']:def>=3?['area']:[],dot:false})});
+  if(def>=5&&(z.wcd=(z.wcd||0)-dt)<=0){const c=near.filter(e=>!e.gone&&Math.hypot(e.x-z.x,e.z-z.z)<z.r+9);if(c.length){z.wcd=7;ring(z.x,z.z,z.r+9,'#9ee7ff');for(const e of c){const dx=e.x-z.x,dz=e.z-z.z,d=Math.hypot(dx,dz)||1;e.slw=3;e.kx=dx/d*16;e.kz=dz/d*16;if(def>=10)hurt(e,(12+S.lv*3)*tpow(z))}}}})}
 function need(n,h,label){return '<li style="color:'+(h>=n?'#7dff9a':'#ff8a8a')+'">'+(h>=n?'✔ ':'✘ ')+n+' '+label+' · you have '+h+(h>=n?'':' (need '+(n-h)+' more)')+'</li>'}
 function closePanel(re){const d=$('tpanel');if(d)d.remove();menuOpen=false;if(re===true)relock()}
 function openTown(i){closePanel();menuOpen=true;document.exitPointerLock();for(const k in keys)keys[k]=0;const z=ZONES[i],lv=TW[i].lv,c=COST[lv+1],m=ZMAT(i),have=S.mats[m]||0,gold=S.gold||0,seal=S.mats['Seal Fragment']||0;
   const can=!!c&&gold>=c.gold&&have>=c.mat&&seal>=(c.seal||0);
   const others=ZONES.map((o,j)=>j!==i&&o.rev&&(TW[j].lv>=1||j===0)?'<button onclick="__town.travel('+j+')">'+o.n+'</button> ':'').join('');
-  const d=document.createElement('div');d.id='tpanel';d.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(540px,92vw);background:#1f1c2b;border:2px solid #c9a54a;border-radius:12px;padding:18px;z-index:15';
+  const d=document.createElement('div');d.id='tpanel';d.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(540px,92vw);background:#1f1c2b;border:2px solid #c9a54a;border-radius:12px;padding:18px;z-index:15;max-height:88vh;overflow:auto;box-sizing:border-box';
   d.innerHTML='<h2 style="color:#c9a54a;margin:0 0 6px">'+z.n+'</h2><p>Level: <b>'+TITLES[lv]+'</b> '+'★'.repeat(lv+1)+'☆'.repeat(3-lv)+'</p><p style="color:#b8b0c8;font-size:13px">Unlocked: '+UNLOCK.slice(0,lv+1).join(' · ')+'</p>'+
-   (c?'<p>Upgrade to <b>'+TITLES[lv+1]+'</b> needs:</p><ul style="margin:4px 0 8px;padding-left:20px">'+need(c.gold,gold,'gold')+need(c.mat,have,m+' (drops in '+BIO[biome(z.x,z.z)].n+')')+(c.seal?need(c.seal,seal,'Seal Fragment (from Champions)'):'')+'</ul><p><span style="color:#b8b0c8;font-size:13px">Unlocks '+UNLOCK[lv+1]+'.</span></p><button '+(can?'':'disabled')+' onclick="__town.upgrade('+i+')">Upgrade to '+TITLES[lv+1]+'</button> ':'<p>This settlement is fully developed.</p>')+
+   (c?'<p>Upgrade to <b>'+TITLES[lv+1]+'</b> needs:</p><ul style="margin:4px 0 8px;padding-left:20px">'+need(c.gold,gold,'gold')+need(c.mat,have,m+' (drops in '+BIO[biome(z.x,z.z)].n+')')+(c.seal?need(c.seal,seal,'Seal Fragment (from Champions)'):'')+'</ul><p><span style="color:#b8b0c8;font-size:13px">Unlocks '+UNLOCK[lv+1]+'.</span></p><button '+(can?'':'disabled')+' onclick="__town.upgrade('+i+')">Upgrade to '+TITLES[lv+1]+'</button> ':'<p>This settlement is fully developed.</p>')+defPanel(i,m,gold,have)+
    (lv>=2?'<button onclick="__town.hall()">Guild Hall: grimoire menus</button>':'')+(lv>=1&&others?'<p style="margin:10px 0 4px">Fast travel:</p>'+others:'')+'<p style="margin-top:12px"><button onclick="__town.close()">Close</button></p>';
   document.body.appendChild(d)}
-window.__town={upgrade(i){const lv=TW[i].lv,c=COST[lv+1],m=ZMAT(i);if(!c||(S.gold||0)<c.gold||(S.mats[m]||0)<c.mat||(S.mats['Seal Fragment']||0)<(c.seal||0))return;
+function defPanel(i,m,gold,have){const T=TW[i],r=T.def||0,c=defCost(r),nx=[1,3,5,7,10].find(x=>x>r),ok=gold>=c.gold&&have>=c.mat;return '<hr style="border-color:#453d5e"><p style="margin:6px 0"><b>Defense rank '+r+'/10</b> · '+towerN(i)+(towerN(i)===1?' tower · ':' towers · ')+(T.sol||0)+' soldiers · '+(T.mages||0)+' mages · '+(T.heals||0)+' healers · power ×'+((1+.35*r)*(1+.25*T.lv)).toFixed(1)+'</p>'+
+  (T.lv<1?'<p style="color:#b8b0c8;font-size:13px">Grow this camp into a Village to build defenses.</p>':r>=10?'<p>Defenses are at their strongest.</p>':'<p style="color:#b8b0c8;font-size:13px;margin:4px 0">Each rank: +35% defender and tower damage. Rank '+nx+': '+DEFN[nx]+'.</p><ul style="margin:4px 0;padding-left:20px">'+need(c.gold,gold,'gold')+need(c.mat,have,m)+'</ul><button '+(ok?'':'disabled')+' onclick="__town.defend('+i+')">Strengthen defenses</button>')+
+  '<hr style="border-color:#453d5e"><p style="margin:6px 0">Danger: next wave is <b>'+(wave+1)+'</b> <button onclick="__town.danger('+i+',-3)">Easier</button> <button onclick="__town.danger('+i+',3)">Harder</button></p>'}
+window.__town={defend(i){const r=TW[i].def||0,c=defCost(r),m=ZMAT(i);if(TW[i].lv<1||r>=10||(S.gold||0)<c.gold||(S.mats[m]||0)<c.mat)return;S.gold-=c.gold;S.mats[m]-=c.mat;TW[i].def=r+1;applyTowns();persist();sfx('good');banner('Defense rank '+(r+1)+(DEFN[r+1]?': '+DEFN[r+1]:''));openTown(i)},
+  danger(i,d){wave=Math.max(0,Math.min(Math.max(best,wave),wave+d));setMult();theme=null;for(const e of [...enemies])if(!e.crypt&&!e.rz&&!e.ev&&!e.special)vanish(e);waveT=4;openTown(i)},upgrade(i){const lv=TW[i].lv,c=COST[lv+1],m=ZMAT(i);if(!c||(S.gold||0)<c.gold||(S.mats[m]||0)<c.mat||(S.mats['Seal Fragment']||0)<(c.seal||0))return;
     S.gold-=c.gold;S.mats[m]-=c.mat;if(c.seal)S.mats['Seal Fragment']-=c.seal;const before=ZONES.map(z=>z.rev);TW[i].lv++;applyTowns();persist();
     const nr=ZONES.findIndex((z,j)=>z.rev&&!before[j]);banner(ZONES[i].n+'!'+(nr>=0?' New region revealed: '+ZONES[nr].n:''));ring(ZONES[i].x,ZONES[i].z,ZONES[i].r,'#ffd27a');openTown(i)},
   travel(j){closePanel(true);P.x=ZONES[j].x+5;P.z=ZONES[j].z+5;P.vy=0;P.y=H(P.x,P.z);banner('Travelled to '+ZONES[j].n)},hall(){closePanel();openMenu('hub')},close:()=>closePanel(true)};
@@ -380,7 +399,7 @@ function sign(t,x,y,z){const cv=document.createElement('canvas');cv.width=256;cv
   c.font='bold 26px system-ui';c.textAlign='center';c.fillStyle='#ffd27a';c.fillText(t,128,37);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv)}));s.scale.set(7,1.55,1);s.position.set(x,y,z);return s}
 function openMenu(m){if(!HAS_SAVE&&m!=='shrine'){banner('Visit the Trial Shrine first');return}persist();menuOpen=true;document.exitPointerLock();for(const k in keys)keys[k]=0;
   const f=document.createElement('iframe');f.id='menu2d';f.src='menus.html?menu='+m+'&embed=1&v='+Date.now();f.style.cssText='position:fixed;left:4%;top:4%;width:92%;height:92%;border:2px solid #c9a54a;border-radius:12px;z-index:20;background:#14121c';document.body.appendChild(f)}
-addEventListener('message',ev=>{const msg=ev.data;if(!['g3d-close','g3d-awaken','g3d-rival'].includes(msg))return;const f=$('menu2d');if(f)f.remove();if(!HAS_SAVE){location.reload();return}if(msg!=='g3d-close')setTimeout(()=>spawnSpecial(msg==='g3d-awaken'?'awaken':'rival'),400);try{const n=JSON.parse(localStorage.getItem('grimoire'));if(n&&n.g){S=n;S.mats=S.mats||{};S.stars=S.stars||0}}catch(e){}
+addEventListener('message',ev=>{const msg=ev.data;if(!['g3d-close','g3d-awaken','g3d-rival'].includes(msg))return;const f=$('menu2d');if(f)f.remove();if(!HAS_SAVE){location.reload();return}if(msg!=='g3d-close')setTimeout(()=>spawnSpecial(msg==='g3d-awaken'?'awaken':'rival'),400);try{const n=JSON.parse(localStorage.getItem('grimoire'));if(n&&n.g){S=n;S.mats=S.mats||{};S.stars=S.stars||0;S.towns3d=TW;S.pageP=S.pageP||{};S.boon=S.boon||{}}}catch(e){}
   SP=equipped();CD.length=0;SP.forEach(()=>CD.push(0));buildHud();P.hpMax=S.hpMax;P.mpMax=S.mpMax;P.hp=Math.min(P.hp,P.hpMax);menuOpen=false;banner('Grimoire updated');relock()});
 function relock(){try{const p=renderer.domElement.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}setTimeout(()=>{if(!locked)banner('Click the screen to control the camera')},400)}
 // ---------- effects ----------
@@ -404,33 +423,40 @@ function respawnAmb(i,bi,anyH){const A=AMB[bi];apos[i*3]=P.x+(Math.random()-.5)*
 
 // ---------- enemies, waves, progression ----------
 const ETYPES={slime:{r:1,hp:30,spd:5.5,dmg:8,col:'#6ad06a',cy:.8},minion:{r:.8,hp:24,spd:6,dmg:7,col:'#d8d0c0',cy:1.3,model:'minion',walk:'Walking_D_Skeletons'},
-  runner:{r:.7,hp:18,spd:10,dmg:6,col:'#7cbf5a',cy:1.3,model:'rogue',walk:'Running_A'},brute:{r:1.4,hp:110,spd:3.4,dmg:18,col:'#9a6a58',cy:1.6,model:'warrior',walk:'Walking_A',sc:1.5},
-  wisp:{r:.8,hp:24,spd:4.5,dmg:7,col:'#a080ff',fly:MODELS.smage?0:1,ranged:1,cy:MODELS.smage?1.3:0,model:'smage',walk:'Walking_A'}};
+  runner:{r:.7,hp:18,spd:10,dmg:6,col:'#7cbf5a',cy:1.3,model:'rogue',walk:'Running_A'},brute:{r:1.4,hp:110,spd:3.4,dmg:18,col:'#9a6a58',cy:1.6,model:'warrior',walk:'Walking_A',sc:1.5,slam:1},
+  bomber:{r:.8,hp:20,spd:8.5,dmg:16,col:'#ff7030',cy:1.3,model:'rogue',walk:'Running_A',tint:'#ff5020',bomb:1},shaman:{r:.9,hp:40,spd:4,dmg:7,col:'#50e080',ranged:1,mend:1,cy:1.3,model:'smage',walk:'Walking_A',tint:'#40ff80'},
+  thief:{r:.9,hp:70,spd:8,dmg:0,col:'#ffd700',cy:1.3,model:'rogue',walk:'Running_A',tint:'#ffd700',flee:1,sc:1.1},wisp:{r:.8,hp:24,spd:4.5,dmg:7,col:'#a080ff',fly:MODELS.smage?0:1,ranged:1,cy:MODELS.smage?1.3:0,model:'smage',walk:'Walking_A'}};
 const BIOTINT=['#ffffff','#ffb09a','#cfeaff','#e0e0f0','#b8e08a'];
-const enemies=[],dying=[];let wave=0,waveT=4,waveAge=0,kills=0,mult=1;
+const enemies=[],dying=[];let wave=Math.floor(Math.min(best,S.lv)/2),waveT=4,waveAge=0,kills=0,mult=1;
 function spawn(type,champ,at){let x,z,t=0;if(at){x=at.x+(Math.random()-.5)*16;z=at.z+(Math.random()-.5)*16}else do{const a=Math.random()*Math.PI*2,d=38+Math.random()*30;x=Math.max(-HALF+8,Math.min(HALF-8,P.x+Math.cos(a)*d));z=Math.max(-HALF+8,Math.min(HALF-8,P.z+Math.sin(a)*d))}
   while((zoneAt(x,z)||Math.hypot(x-P.x,z-P.z)<25)&&t++<20);
-  const T=ETYPES[type],col=champ?'#d8a040':'#'+new THREE.Color(T.col).multiply(new THREE.Color(BIOTINT[biome(x,z)])).getHexString(),o=T.model&&MODELS[T.model]?(R=>({g:R.g,mats:R.mats,R}))(rig(T.model,(T.sc||1.2)*(champ?1.3:1),champ?'#ffd700':BIOTINT[biome(x,z)],champ?.5:.25)):makeEnemy(type,col,champ);
+  const T=ETYPES[type],col=champ?'#d8a040':'#'+new THREE.Color(T.col).multiply(new THREE.Color(BIOTINT[biome(x,z)])).getHexString(),o=T.model&&MODELS[T.model]?(R=>({g:R.g,mats:R.mats,R}))(rig(T.model,(T.sc||1.2)*(champ?1.3:1),champ?'#ffd700':T.tint||BIOTINT[biome(x,z)],champ?.5:T.tint?.55:.25)):makeEnemy(type,col,champ);
   if(o.R)oneShot(o.R,o.R.acts.Spawn_Ground_Skeletons?'Spawn_Ground_Skeletons':'Idle',1.1);scene.add(o.g);
   const bar=new THREE.Mesh(new THREE.PlaneGeometry(2,.22),new THREE.MeshBasicMaterial({color:champ?'#ffd700':'#e04848',depthTest:false}));scene.add(bar);
   const far=1+Math.hypot(x,z)/160,hp=Math.round(T.hp*mult*far*(champ?4:1)),sc=champ?1.4:1;
   enemies.push(Object.assign(o,{type,T,bar,x,z,y:H(x,z),hp,hpMax:hp,r:T.r*sc,cy:T.cy*sc,dmg:Math.round(T.dmg*Math.sqrt(mult*far)*(champ?1.5:1)),cd:0,shoot:1+Math.random()*2,kx:0,kz:0,flash:0,fl:false,champ,ph:Math.random()*6,swingT:0,frz:o.R?1.1:0,slw:0,dot:0,dotT:0,sealT:0}))}
-function spawnWave(){wave++;waveAge=0;mult=Math.pow(1.15,wave-1);const n=Math.min(5+wave*2,36),pool=['slime','minion','runner'].concat(wave>=3?['wisp']:[]).concat(wave>=5?['brute']:[]);
-  for(let i=0;i<n&&enemies.length<55;i++)spawn(pool[Math.floor(Math.random()*pool.length)]);if(wave%5===0)spawn('brute',true);
-  if(wave>1&&(wave-1)%5===0){S.stars+=2;banner('Wave '+wave+' · +2 merit stars ★')}else banner('Wave '+wave+(wave%5===0?': a Champion appears!':''));
+function spawnWave(force){wave++;waveAge=0;setMult();if(wave>diedAt)streak=0;const boss=wave%5===0;theme=force||(!boss&&wave>=3&&Math.random()<.6?Object.keys(THEMES)[Math.random()*6|0]:null);const TH=theme&&THEMES[theme];
+  let n=Math.min(5+Math.round(wave*1.5),30);if(theme==='swarm')n=Math.round(n*1.4);const pool=(TH&&TH[1])||['slime','minion','runner'].concat(wave>=3?['wisp','bomber']:[]).concat(wave>=5?['brute']:[]).concat(wave>=7?['shaman']:[]);
+  for(let i=0;i<n&&enemies.length<50;i++){spawn(pool[Math.floor(Math.random()*pool.length)]);if(theme==='swarm'){const e=enemies[enemies.length-1];e.hp=e.hpMax=Math.ceil(e.hpMax*.6)}}if(boss)spawn('brute',true);if(theme==='gold')spawn('thief');sfx('wave');
+  if(wave>1&&(wave-1)%5===0)S.stars+=2;banner('Wave '+wave+(boss?': a Champion appears!':TH?' · '+TH[0]:(wave>1&&(wave-1)%5===0?' · +2 merit stars ★':'')));if(wave%3===0)offerBoons();
   if(wave>best){best=wave;try{localStorage.setItem('grimoire3d_best',best)}catch(e){}}persist()}
 function gainXP(x){S.xp=(S.xp||0)+x;while(S.xp>=xpNeed()){S.xp-=xpNeed();S.lv++;S.hpMax+=12;S.mpMax+=6;P.hpMax=S.hpMax;P.mpMax=S.mpMax;P.hp=P.hpMax;
-    S.g.spells.forEach(s=>s.power=Math.round(s.power*1.06));let msg='Level up! Lv '+S.lv;if(S.lv%2===0)setTimeout(grant3,2600);if(S.lv%3===0){S.forgePts=(S.forgePts||0)+1;msg+=' · +1 Forge point'}banner(msg);ring(P.x,P.z,8,'#ffd700');persist()}}
-function hurt(e,d){d=Math.round(d);e.hp-=d;e.flash=.12;if(e.R&&e.R.lock<=0&&e.hp>0)oneShot(e.R,'Hit_A',.25);const p=new THREE.Vector3(e.x,e.y+e.cy*2+1.4,e.z);burst(new THREE.Vector3(e.x,e.y+e.cy,e.z),'#ffffff',4,6);num(p,String(d),'#ffe9a0');
-  if(e.hp<=0){if(e.special)specialDone(e);burst(new THREE.Vector3(e.x,e.y+e.cy,e.z),e.champ?'#ffd700':e.T.col,e.champ?50:18,10,1.4);
-    gainXP(Math.round((e.champ?30:4)*mult*xpBonus(e)));S.gold=(S.gold||0)+(e.champ?25:Math.max(1,Math.round(Math.random()*2+mult*.5)));const m=MATS[biome(e.x,e.z)];
+    S.g.spells.forEach(s=>s.power=Math.round(s.power*1.06));sfx('good');let msg='Level up! Lv '+S.lv;if(S.lv%2===0)setTimeout(grant3,2600);if(S.lv%3===0){S.forgePts=(S.forgePts||0)+1;msg+=' · +1 Forge point'}banner(msg);ring(P.x,P.z,8,'#ffd700');persist()}}
+function hurt(e,d){if(e.gone)return;d=Math.max(1,Math.round(d));sfx('hit');e.hp-=d;e.flash=.12;if(e.R&&e.R.lock<=0&&e.hp>0)oneShot(e.R,'Hit_A',.25);const p=new THREE.Vector3(e.x,e.y+e.cy*2+1.4,e.z);burst(new THREE.Vector3(e.x,e.y+e.cy,e.z),'#ffffff',4,6);num(p,String(d),'#ffe9a0');
+  if(e.hp<=0&&!e.gone){if(e.special)specialDone(e);sfx('die');if(bn('leech')&&!P.dead&&Math.hypot(e.x-P.x,e.z-P.z)<40)P.hp=Math.min(P.hpMax,P.hp+P.hpMax*.02*bn('leech'));
+    if(e.T.flee){const g=Math.round(40+wave*5),f=roll3(1);S.gold=(S.gold||0)+g;S.pageP[f.trait]=(S.pageP[f.trait]||0)+f.rar+1;banner('Thief caught! +'+g+' gold and a page fragment');sfx('good')}if(e.T.bomb&&!(e.fuse>0)){const{x,z,dmg}=e;setTimeout(()=>boom(x,z,dmg,true),160)}
+    burst(new THREE.Vector3(e.x,e.y+e.cy,e.z),e.champ?'#ffd700':e.T.col,e.champ?50:18,10,1.4);
+    gainXP(Math.round((e.champ?30:4)*mult*xpBonus(e)));S.gold=(S.gold||0)+Math.round((e.champ?25:Math.max(1,Math.round(Math.random()*2+mult*.5)))*(theme==='blood'?2:1)*(1+.35*bn('luck')));const m=MATS[biome(e.x,e.z)];
     if(e.champ){S.mats[m]=(S.mats[m]||0)+4;S.mats['Seal Fragment']=(S.mats['Seal Fragment']||0)+1;num(p.clone().setY(p.y+1),'+4 '+m+', +1 Seal Fragment','#9ad7ff')}
     else if(Math.random()<.35){S.mats[m]=(S.mats[m]||0)+1;num(p.clone().setY(p.y+1),'+1 '+m,'#9ad7ff')}kill(e)}}
-function kill(e){scene.remove(e.bar);enemies.splice(enemies.indexOf(e),1);kills++;S.tk=(S.tk||0)+1;if(e.R){oneShot(e.R,e.R.acts.Death_C_Skeletons?'Death_C_Skeletons':'Death_A',9);dying.push({e,t:1.4})}else scene.remove(e.g)}
-function hitPlayer(d,self){if(!self&&(P.inv>0||P.dead))return;const b=Math.min(P.sh,d);P.sh-=b;d-=b;P.hp-=d;if(!self){P.inv=.6;if(PM&&P.hp-d>0)oneShot(PM,'Hit_A',.25)}burst(new THREE.Vector3(P.x,P.y+1.4,P.z),'#ff6060',10,7);
-  num(new THREE.Vector3(P.x,P.y+3.4,P.z),d?'-'+d:'blocked',d?'#ff7070':'#9ad7ff');shake=.35;if(P.hp<=0&&!P.dead){P.dead=1;banner('Defeated… returning to town');persist();setTimeout(respawn,1800)}}
-function respawn(){CIT.spawned=0;raid=null;if(PM){PM.lock=0;PM.cur=null;play(PM,'Idle')}for(const e of [...enemies])kill(e);P.x=0;P.z=8;P.hp=P.hpMax;P.mp=P.mpMax;P.dead=0;P.vy=0;P.sh=0;wave=Math.max(0,wave-2);waveT=5}
-let bannerT=0,meleeT=0,shake=0;function banner(t){$('banner').textContent=t;$('banner').style.opacity=1;bannerT=2.4}
+function kill(e){if(e.gone)return;e.gone=1;freeBar(e);enemies.splice(enemies.indexOf(e),1);kills++;S.tk=(S.tk||0)+1;if(e.R){oneShot(e.R,e.R.acts.Death_C_Skeletons?'Death_C_Skeletons':'Death_A',9);dying.push({e,t:1.4})}else free(e)}
+function hitPlayer(d,self){if(!self&&(P.inv>0||P.dead))return;if(!self){d=Math.max(1,Math.round(d*Math.pow(.88,bn('guard'))*(wind()?.5:1)));sfx('hurt')}const b=Math.min(P.sh,d);P.sh-=b;d-=b;P.hp-=d;if(!self){P.inv=.6;if(PM&&P.hp-d>0)oneShot(PM,'Hit_A',.25)}burst(new THREE.Vector3(P.x,P.y+1.4,P.z),'#ff6060',10,7);
+  num(new THREE.Vector3(P.x,P.y+3.4,P.z),d?'-'+d:'blocked',d?'#ff7070':'#9ad7ff');shake=.35;if(P.hp<=0&&!P.dead){P.dead=1;sfx('dead');streak++;diedAt=wave;banner('Defeated… your allies carry you to safety');persist();setTimeout(respawn,1800)}}
+function respawn(){CIT.spawned=0;raid=null;raidT=Math.max(raidT,60);if(PM){PM.lock=0;PM.cur=null;play(PM,'Idle')}for(const e of [...enemies])vanish(e);endEvent();clearTels();for(const q of projs)scene.remove(q.m);projs.length=0;
+  let zi=0,bd=1e9;ZONES.forEach((z,i)=>{const d=Math.hypot(z.x-P.x,z.z-P.z);if(z.rev&&d<bd){bd=d;zi=i}});P.x=ZONES[zi].x+(zi?5:0);P.z=ZONES[zi].z+(zi?5:8);P.y=H(P.x,P.z);for(const s of strand)if(s.follow){s.x=P.x+2;s.z=P.z+2;s.down=0;s.hp=s.hpMax}
+  P.hp=P.hpMax;P.mp=P.mpMax;P.dead=0;P.vy=0;P.sh=0;const was=wave;wave=Math.max(0,wave-1-3*streak);setMult();theme=null;waveT=6;waveAge=0;windT=60;const lost=loseBoon();
+  banner('You wake in '+ZONES[zi].n+'. Waves fall back from '+was+' to '+(wave+1)+'.'+lost);bannerT=5}
+let bannerT=0,meleeT=0,shake=0;function banner(t){if(bannerT>2.4)return;$('banner').textContent=t;$('banner').style.opacity=1;bannerT=2.4}
 
 // ---------- minimap ----------
 const mini=$('mini').getContext('2d'),mapBg=document.createElement('canvas');mapBg.width=mapBg.height=160;
@@ -438,16 +464,116 @@ const mini=$('mini').getContext('2d'),mapBg=document.createElement('canvas');map
 const mp=(x,z)=>[(x+HALF)/SIZE*160,(z+HALF)/SIZE*160];
 function drawMini(){mini.drawImage(mapBg,0,0);mini.fillStyle='rgba(0,0,0,.62)';for(const z of ZONES)if(z.rev===false){const bb=biome(z.x,z.z);for(let i=0;i<160;i+=8)for(let j=0;j<160;j+=8)if(biome(i/160*SIZE-HALF+4,j/160*SIZE-HALF+4)===bb)mini.fillRect(i,j,8,8)}
   mini.strokeStyle='#ffd27a';for(const s of ZONES){if(s.rev===false)continue;const[a,b]=mp(s.x,s.z);mini.beginPath();mini.arc(a,b,s.r/SIZE*160+1,0,7);mini.stroke()}
-  if(CIT.m.visible){const[a,b]=mp(CIT.x,CIT.z);mini.fillStyle='#ff60ff';mini.fillRect(a-4,b-4,8,8)}for(const s of strand){if(s.follow)continue;const[a,b]=mp(s.x,s.z);mini.fillStyle='#5ff0ff';mini.fillRect(a-2.5,b-2.5,5,5)}for(const c of CRYPTS){const[a,b]=mp(c.x,c.z);mini.fillStyle=c.cd>0?'#5a4a6a':'#b070ff';mini.fillRect(a-3,b-3,6,6)}
+  if(CIT.m.visible){const[a,b]=mp(CIT.x,CIT.z);mini.fillStyle='#ff60ff';mini.fillRect(a-4,b-4,8,8)}for(const s of strand){if(s.follow)continue;const[a,b]=mp(s.x,s.z);mini.fillStyle='#5ff0ff';mini.fillRect(a-2.5,b-2.5,5,5)}if(ev){const[a,b]=mp(ev.x,ev.z);mini.fillStyle=ev.kind==='star'?'#ffe060':'#60c0ff';mini.beginPath();mini.arc(a,b,4+Math.sin(performance.now()/150)*1.5,0,7);mini.fill()}for(const c of CRYPTS){const[a,b]=mp(c.x,c.z);mini.fillStyle=c.cd>0?'#5a4a6a':'#b070ff';mini.fillRect(a-3,b-3,6,6)}
   for(const f of frags3){const[a,b]=mp(f.x,f.z);mini.fillStyle=RCOL3[f.rar];mini.fillRect(a-1.5,b-1.5,3,3)}mini.fillStyle='#ff4a4a';for(const e of enemies){const[a,b]=mp(e.x,e.z);mini.fillRect(a-1,b-1,e.champ?4:2,e.champ?4:2)}
   const[a,b]=mp(P.x,P.z);mini.save();mini.translate(a,b);mini.rotate(-cam.yaw);mini.fillStyle='#fff';mini.beginPath();mini.moveTo(0,-5);mini.lineTo(3.5,4);mini.lineTo(-3.5,4);mini.fill();mini.restore()}
+
+// ---------- living world: boons, wave themes, allies, events, day/night, sound ----------
+const inCryptFight=()=>CRYPTS.some(c=>c.active);
+function setMult(){mult=Math.pow(1.15,Math.max(0,wave-1))}
+function vanish(e){if(e.gone)return;e.gone=1;freeBar(e);free(e);const i=enemies.indexOf(e);if(i>=0)enemies.splice(i,1)}
+// sound: everything is generated, nothing to download
+let AC=null,muted=false,noteT=0;try{muted=localStorage.getItem('grimoire3d_mute')==='1'}catch(e){}
+addEventListener('pointerdown',()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}});
+function tone(f,f2,t,type,v,delay){if(!AC||muted)return;const s=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,s);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),s+t);
+  g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.012);g.gain.exponentialRampToValueAtTime(.0001,s+t);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+t+.03)}
+const sfxAt={};function sfx(n){const now=performance.now();if(now-(sfxAt[n]||0)<70)return;sfxAt[n]=now;
+  if(n==='cast'){tone(420,980,.18,'triangle',.07);tone(840,300,.22,'sine',.04)}else if(n==='hit')tone(220,90,.09,'square',.025);else if(n==='hurt')tone(180,60,.25,'sawtooth',.07);else if(n==='die')tone(300,50,.25,'triangle',.05);
+  else if(n==='boom'){tone(120,28,.5,'sawtooth',.11);tone(70,24,.6,'sine',.14)}else if(n==='wave'){tone(196,196,.5,'sawtooth',.04);tone(294,294,.7,'sawtooth',.04,.25)}
+  else if(n==='good')[523,659,784,1047].forEach((f,i)=>tone(f,f,.25,'triangle',.06,i*.08));else if(n==='dead')[392,330,262,196].forEach((f,i)=>tone(f,f*.97,.4,'triangle',.07,i*.18))}
+function musicTick(dt){if((noteT-=dt)>0)return;const fight=enemies.length>0&&!zoneAt(P.x,P.z),sc=fight?[147,175,196,220,262,294]:[262,294,330,392,440,523];noteT=fight?.42:.8+Math.random()*.9;if(!fight&&Math.random()<.25)return;
+  const f=sc[Math.random()*sc.length|0];tone(f,f,fight?.5:1.8,'sine',fight?.016:.022);if(Math.random()<.3)tone(f/2,f/2,2,'sine',.02)}
+// boons: pick 1 of 3 every 3 waves
+const BOONS={pow:['Burning Grimoire','+20% spell damage'],leech:['Soul Harvest','Heal 2% HP on every kill near you'],mana:['Deep Well','+40% mana recovery'],swift:['Wind Steps','+10% movement speed'],melee:['Blade of Mana','+50% melee damage'],
+  guard:['Stone Skin','Take 12% less damage'],storm:['Storm Crown','Lightning strikes an enemy near you every few seconds'],nova:['Nova Dash','Your dash damages enemies around you'],ally:['Battle Banner','Companions and town defenders deal +30% damage'],luck:['Golden Hand','+35% gold']};
+S.boon=S.boon||{};const bn=k=>(S.boon&&S.boon[k])||0;let offer=null,stormT=3;
+function offerBoons(){const k=Object.keys(BOONS).sort(()=>Math.random()-.5).slice(0,3);offer=k;const d=$('boons');d.innerHTML='<h3>Choose a boon</h3>'+k.map((b,i)=>`<div><b>${i+1}</b><strong>${BOONS[b][0]}${bn(b)?' (owned ×'+bn(b)+')':''}</strong><span>${BOONS[b][1]}</span></div>`).join('');d.style.display='block'}
+function pickBoon(i){if(!offer||!offer[i])return;const k=offer[i];S.boon=S.boon||{};S.boon[k]=bn(k)+1;offer=null;$('boons').style.display='none';banner(BOONS[k][0]+'!');sfx('good');ring(P.x,P.z,7,'#ffd27a');persist()}
+function loseBoon(){const k=Object.keys(S.boon||{}).filter(x=>S.boon[x]>0);if(!k.length)return '';const x=k[Math.random()*k.length|0];S.boon[x]--;return ' You lost 1 '+BOONS[x][0]+'.'}
+function boonTick(dt,zone){if(bn('storm')&&!zone&&!P.dead&&(stormT-=dt)<=0){stormT=4/Math.sqrt(bn('storm'));const e=enemies.find(e=>Math.hypot(e.x-P.x,e.z-P.z)<24);if(e){beamFx(new THREE.Vector3(e.x,e.y+26,e.z),new THREE.Vector3(e.x,e.y,e.z),'#ffe14d');hurt(e,(14+S.lv*4)*bn('storm'))}}}
+// second wind after a defeat
+let windT=0,streak=0,diedAt=0;const wind=()=>windT>0;
+// telegraphed ground attacks: step out of the red circle
+const tels=[];function teleg(x,z,r,t,fn,col){const m=new THREE.Mesh(new THREE.CircleGeometry(r,32),new THREE.MeshBasicMaterial({color:col||'#ff3020',transparent:true,opacity:.18,depthWrite:false,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.set(x,H(x,z)+.45,z);
+  const o=new THREE.Mesh(new THREE.RingGeometry(r-.25,r,40),new THREE.MeshBasicMaterial({color:col||'#ff3020',side:THREE.DoubleSide}));o.position.z=.03;m.add(o);scene.add(m);tels.push({m,l:t,t,fn})}
+function telTick(dt){for(const t of [...tels]){t.l-=dt;t.m.material.opacity=.15+.5*(1-t.l/t.t);if(t.l<=0){scene.remove(t.m);tels.splice(tels.indexOf(t),1);if(t.fn)t.fn()}}}
+const clearTels=()=>{for(const t of tels)scene.remove(t.m);tels.length=0};
+function strike(x,z,r,d){burst(new THREE.Vector3(x,H(x,z)+.5,z),'#ff8040',26,11,1.2);ring(x,z,r,'#ff8040');sfx('boom');if(!zoneAt(P.x,P.z)&&Math.hypot(P.x-x,P.z-z)<r&&P.y-H(P.x,P.z)<2.2)hitPlayer(d);for(const s of strand)if(s.active&&!(s.down>0)&&Math.hypot(s.x-x,s.z-z)<r)hitAlly(s,d)}
+function boom(x,z,d,friendly){if(friendly){burst(new THREE.Vector3(x,H(x,z)+.5,z),'#ffb040',26,11,1.2);ring(x,z,5,'#ffb040');sfx('boom')}else strike(x,z,5,d);for(const e of [...enemies])if(Math.hypot(e.x-x,e.z-z)<5)hurt(e,d*1.5)}
+// special enemy behaviour; returns true when the enemy is gone
+function special(e,dt,d,zone){if(e.T.bomb){if(e.fuse>0){e.fuse-=dt;e.frz=.1;if(Math.floor(e.fuse*12)%2)e.flash=.05;if(e.fuse<=0){const{x,z,dmg}=e;vanish(e);boom(x,z,dmg);return true}}else if(d<3.4&&!zone&&e.frz<=0){e.fuse=.85;teleg(e.x,e.z,5,.85)}}
+  if(e.T.mend&&(e.mt=(e.mt==null?3:e.mt)-dt)<=0){e.mt=4;let n=0;for(const o of enemies)if(o!==e&&o.hp<o.hpMax&&Math.hypot(o.x-e.x,o.z-e.z)<14){o.hp=Math.min(o.hpMax,o.hp+o.hpMax*.12);n++}if(n){ring(e.x,e.z,14,'#60ff90');if(e.R)oneShot(e.R,'Spellcast_Shoot',.6)}}
+  if(e.T.slam&&(e.st=(e.st==null?2:e.st)-dt)<=0&&d<9&&!zone&&e.frz<=0){e.st=5.5;e.frz=1.1;if(e.R)oneShot(e.R,'1H_Melee_Attack_Chop',1.1);const r=e.champ?7:5;teleg(P.x,P.z,r,1.1,((x,z)=>()=>{if(!e.gone)strike(x,z,r,Math.round(e.dmg*1.2))})(P.x,P.z))}
+  if(e.champ&&!e.called&&e.hp<e.hpMax*.5){e.called=1;for(let i=0;i<3;i++){spawn('minion',false,e);const m=enemies[enemies.length-1];m.crypt=e.crypt;m.rz=e.rz;m.ev=e.ev}banner('The champion calls for help!')}
+  if(e.T.flee&&(e.life=(e.life==null?28:e.life)-dt)<=0){burst(new THREE.Vector3(e.x,e.y+1,e.z),'#ffd700',20,6);vanish(e);banner('The treasure thief got away!');return true}return false}
+// wave themes
+let theme=null,boltT=0;const THEMES={swarm:['Swarm! They are weak, but there are many',['runner','runner','minion','bomber']],blood:['Blood Moon! Faster enemies, double gold',null],storm:['Arcane Storm! Watch the ground',null],coven:['Dark Coven! Kill the healers first',['wisp','shaman','minion','wisp']],powder:['Powder Kegs! Blow them up next to each other',['bomber','bomber','minion','brute']],gold:['Treasure Thief! Catch it before it escapes',null]};
+function themeTick(dt,zone){if(theme==='storm'&&!zone&&!P.dead&&enemies.length&&(boltT-=dt)<=0){boltT=1.5;const x=P.x+(Math.random()-.5)*16,z=P.z+(Math.random()-.5)*16;if(zoneAt(x,z))return;teleg(x,z,3.5,1.2,()=>{const y=H(x,z);beamFx(new THREE.Vector3(x,y+30,z),new THREE.Vector3(x,y,z),'#c0a0ff');const d=Math.round(8*Math.sqrt(mult));strike(x,z,3.5,d);for(const e of [...enemies])if(Math.hypot(e.x-x,e.z-z)<3.5)hurt(e,d*2)},'#b080ff')}}
+// companions: soldiers, mages and healers you rescue fight beside you on the way home
+const AK={sol:{n:'Soldier',col:'#c8a878',m:'knight'},mages:{n:'Mage',col:'#8fd0ff',m:'mage'},heals:{n:'Healer',col:'#9affb0',m:'mage'}};
+const allyPow=()=>(1+.3*bn('ally'))*Math.sqrt(mult);
+function allyNear(e,zone){let b=null,bd=14;for(const s of strand){if(!s.active||s.down>0)continue;const d=Math.hypot(s.x-e.x,s.z-e.z);if(d<bd){bd=d;b=s}}if(!b)return null;return zone||P.dead||bd<Math.hypot(P.x-e.x,P.z-e.z)*.9?b:null}
+function hitAlly(s,d){if(s.down>0)return;d=Math.max(1,Math.round(d*.5));s.hp-=d;num(new THREE.Vector3(s.x,H(s.x,s.z)+3.2,s.z),'-'+d,'#ffb0a0');if(s.hp<=0){s.down=8;say(s,'I need a moment...')}else if(s.R&&s.R.lock<=0)oneShot(s.R,'Hit_A',.25)}
+function allyFight(s,dt){const ax=s.ev?s.ev.x:P.x,az=s.ev?s.ev.z:P.z;s.at=(s.at||0)-dt;
+  if(s.kind==='heals'&&!s.ev&&(s.ht=(s.ht||0)-dt)<=0&&!P.dead&&P.hp<P.hpMax&&Math.hypot(P.x-s.x,P.z-s.z)<14){s.ht=3;const h=Math.round(P.hpMax*.05);P.hp=Math.min(P.hpMax,P.hp+h);num(new THREE.Vector3(P.x,P.y+3.4,P.z),'+'+h,'#7dff9a');beamFx(new THREE.Vector3(s.x,H(s.x,s.z)+2,s.z),new THREE.Vector3(P.x,P.y+1.5,P.z),'#7dff9a');if(s.R)oneShot(s.R,'Spellcast_Shoot',.5)}
+  const rg=s.kind==='sol'?15:24;let t=null,bd=rg;for(const e of enemies){if(Math.hypot(e.x-ax,e.z-az)>rg+5)continue;const d=Math.hypot(e.x-s.x,e.z-s.z);if(d<bd){bd=d;t=e}}if(!t)return null;
+  const dx=t.x-s.x,dz=t.z-s.z;s.face=Math.atan2(dx,dz);if(Math.random()<dt*.06)say(s,['For the kingdom!','Behind you!','Stay close!','I can still fight!'][Math.random()*4|0]);
+  if(s.kind==='sol'){if(bd>t.r+1.6){const st=Math.min(bd,9*dt);s.x+=dx/bd*st;s.z+=dz/bd*st;collide(s,.5);return 'Running_A'}if(s.at<=0){s.at=.9;if(s.R)oneShot(s.R,'1H_Melee_Attack_Chop',.5);hurt(t,(7+S.lv*2)*allyPow())}return 'Idle'}
+  if(s.at<=0){s.at=s.kind==='mages'?1.3:2;if(s.R)oneShot(s.R,'Spellcast_Shoot',.5);const from=new THREE.Vector3(s.x,H(s.x,s.z)+2,s.z);shoot(from,new THREE.Vector3(dx,t.y+t.cy-from.y,dz).normalize(),36,.3,AK[s.kind].col,false,{dmg:Math.round((s.kind==='mages'?6+S.lv*1.8:3+S.lv)*allyPow()),fx:[],dot:false})}return 'Idle'}
+// speech bubbles
+const says=[];function say(o,t){if(says.some(s=>s.o===o)||says.length>5)return;const b=sign(t,o.x,0,o.z);b.scale.set(5,1.1,1);scene.add(b);says.push({o,b,l:2.8})}
+let chatT=4;const CHAT={calm:['Lovely day, mage!','Fresh bread soon!','The walls look strong.','I saw a star fall!','Teach me a spell?','My cousin is lost out there.'],night:['Stay near the fire.','I hear howling...','The lamps are lit.'],war:['To the walls!','They are coming!','Hold the gate!','Protect the town!']};
+function sayTick(dt){for(const s of [...says]){s.l-=dt;s.b.position.set(s.o.x,H(s.o.x,s.o.z)+4.1,s.o.z);if(s.l<=0){scene.remove(s.b);s.b.material.map.dispose();s.b.material.dispose();says.splice(says.indexOf(s),1)}}
+  if((chatT-=dt)>0)return;chatT=3.5+Math.random()*4;const v=villagers.filter(v=>Math.hypot(v.x-P.x,v.z-P.z)<22);if(!v.length)return;const o=v[Math.random()*v.length|0],war=enemies.some(e=>Math.hypot(e.x-o.cx,e.z-o.cz)<45),L=CHAT[war?'war':dayl<.3?'night':'calm'];say(o,L[Math.random()*L.length|0])}
+// world events
+let ev=null,evT=45;function beacon(x,z,col){const m=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,80,12,1,true),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));m.position.set(x,H(x,z)+40,z);scene.add(m);return m}
+function endEvent(){if(!ev)return;scene.remove(ev.m);if(ev.rock)scene.remove(ev.rock);for(const e of [...enemies])if(e.ev===ev)vanish(e);for(const s of [...strand])if(s.ev===ev)dropStrand(s);ev=null;evT=55+Math.random()*30}
+function startEvent(kind){let x,z,t=0,a,d;do{a=Math.random()*6.283;d=55+Math.random()*40;x=P.x+Math.cos(a)*d;z=P.z+Math.sin(a)*d}while((Math.abs(x)>HALF-20||Math.abs(z)>HALF-20||flat(x,z)<.97||CRYPTS.some(c=>Math.hypot(c.x-x,c.z-z)<25))&&t++<60);
+  if(t>=60)return;ev={kind,x,z,l:80,on:false,m:beacon(x,z,kind==='star'?'#ffe060':'#60c0ff')};sfx('good');
+  if(kind==='star'){const r=new THREE.Mesh(new THREE.IcosahedronGeometry(1.5,0),mat('#ffe060',{emissive:'#ffc020',emissiveIntensity:1.2}));r.position.set(x,H(x,z)+1,z);scene.add(r);ev.rock=r;shake=.5;banner('A star has fallen! Follow the golden beam')}
+  else{for(let i=0;i<2;i++)addStrand(x+i*2-1,z,i?'mages':'sol',ev);banner('A patrol is surrounded! Follow the blue beam')}}
+function eventTick(dt,zone){if(!ev){if(!zone&&!P.dead&&!inCryptFight()&&raid==null&&(evT-=dt)<=0)startEvent(Math.random()<.5?'star':'patrol');return}
+  const d=Math.hypot(ev.x-P.x,ev.z-P.z);if(ev.rock)ev.rock.rotation.y+=dt;
+  if(!ev.on){ev.l-=dt;if(ev.l<=0){banner('The beam of light fades...');endEvent();return}
+    if(d<34){ev.on=true;for(let i=0;i<7;i++){spawn(['minion','runner','minion','bomber','wisp','minion','brute'][i],false,ev);enemies[enemies.length-1].ev=ev}banner(ev.kind==='star'?'Starlight draws monsters. Clear them out!':'Help the patrol!')}return}
+  if(d>110){banner('You left the fight behind.');endEvent();return}
+  if(enemies.some(e=>e.ev===ev))return;const m=MATS[biome(ev.x,ev.z)];burst(new THREE.Vector3(ev.x,H(ev.x,ev.z)+2,ev.z),'#ffe060',50,12);ring(ev.x,ev.z,10,'#ffe060');sfx('good');
+  if(ev.kind==='star'){S.mats[m]=(S.mats[m]||0)+5;const g=Math.round(25+wave*3);S.gold=(S.gold||0)+g;for(let i=0;i<2;i++){const f=roll3(.5);S.pageP[f.trait]=(S.pageP[f.trait]||0)+f.rar+1}banner('Star claimed! +5 '+m+', +'+g+' gold, 2 page fragments')}
+  else{S.stars+=1;S.gold=(S.gold||0)+20;for(const s of strand)if(s.ev===ev){s.ev=null;s.follow=true;s.down=0;s.hp=s.hpMax}banner('Patrol saved! They march with you. Lead them to a settlement')}persist();endEvent()}
+// day and night
+let tod=.2,dayl=1;const hemi=scene.children.find(o=>o.isHemisphereLight),sunD=new THREE.Color('#ffe6c8'),sunS=new THREE.Color('#ff9050'),moonC=new THREE.Color('#90a8ff'),bloodC=new THREE.Color('#701018');
+const starP=(()=>{const n=500,a=new Float32Array(n*3);for(let i=0;i<n;i++){const t=Math.random()*6.283,p=Math.random()*1.3+.12;a[i*3]=Math.cos(t)*Math.cos(p)*400;a[i*3+1]=Math.sin(p)*400;a[i*3+2]=Math.sin(t)*Math.cos(p)*400}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));
+  const m=new THREE.Points(g,new THREE.PointsMaterial({color:'#ffffff',size:2,sizeAttenuation:false,transparent:true,opacity:0,fog:false,depthWrite:false}));m.frustumCulled=false;scene.add(m);return m})();
+function skyTick(dt){tod=(tod+dt/300)%1;const h=Math.sin(tod*Math.PI*2);dayl=Math.max(0,Math.min(1,h*2+.55));sun.intensity=1.5+1.1*dayl;if(hemi)hemi.intensity=1.7-.2*dayl;sun.color.copy(moonC).lerp(sunS,Math.min(1,dayl*2)).lerp(sunD,Math.max(0,dayl*2-1));
+  tmpC.multiplyScalar(.42+.58*dayl);if(theme==='blood')tmpC.lerp(bloodC,.7);starP.material.opacity=.9*(1-dayl);starP.position.set(P.x,0,P.z)}
+// wildlife: clouds, birds and deer
+const clouds=[],birds=[],deer=[];{const cm=new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.5,fog:false,depthWrite:false}),cg=new THREE.SphereGeometry(1,8,6);
+  for(let i=0;i<12;i++){const g=new THREE.Group();for(let k=0;k<4;k++){const m=new THREE.Mesh(cg,cm);m.position.set(k*6-9,Math.random()*2,Math.random()*5);m.scale.set(6+Math.random()*3,2+Math.random()*1.5,5);g.add(m)}g.position.set((Math.random()-.5)*360,62+Math.random()*18,(Math.random()-.5)*360);scene.add(g);clouds.push({g,cm})}
+  const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute([0,0,-.3,0,0,.4,1.3,0,0],3));const wm=new THREE.MeshBasicMaterial({color:'#20202c',side:THREE.DoubleSide});
+  for(let f=0;f<3;f++)for(let i=0;i<6;i++){const g=new THREE.Group(),a=new THREE.Mesh(wg,wm),b=new THREE.Mesh(wg,wm);b.scale.x=-1;g.add(a,b);scene.add(g);birds.push({g,a,b,f,i,ph:Math.random()*6})}
+  for(let i=0;i<9;i++){const g=new THREE.Group(),c=['#a8764a','#8a5a38','#c8b8a0'][i%3],legs=[];part(g,new THREE.BoxGeometry(.6,.65,1.4),mat(c),0,1.15,0);part(g,new THREE.BoxGeometry(.3,.8,.3),mat(c),0,1.7,.7);part(g,new THREE.BoxGeometry(.34,.34,.6),mat(c),0,2.1,.9);part(g,new THREE.BoxGeometry(.2,.25,.15),mat('#f0e8d8'),0,1.3,-.75);
+    for(const sx of[-1,1]){for(const sz of[-1,1]){const l=new THREE.Group();l.position.set(sx*.2,.9,sz*.5);g.add(l);part(l,new THREE.BoxGeometry(.14,.9,.14),mat(c),0,-.45,0);legs.push(l)}if(i%2){const h=part(g,new THREE.ConeGeometry(.05,.7,4),mat('#e8dcc0'),sx*.16,2.55,.8);h.rotation.z=-sx*.5}}
+    scene.add(g);deer.push({g,legs,x:1e4,z:0,a:0,t:0,ph:0})}}
+function wildTick(dt){const now=performance.now()/1000;clouds.forEach((c,i)=>{c.g.position.x+=dt*(1.5+i%3);if(c.g.position.x-P.x>190)c.g.position.x-=380;else if(c.g.position.x-P.x<-190)c.g.position.x+=380;if(c.g.position.z-P.z>190)c.g.position.z-=380;else if(c.g.position.z-P.z<-190)c.g.position.z+=380});if(clouds[0])clouds[0].cm.opacity=.12+.38*dayl;
+  for(const b of birds){const a=now*.12+b.f*2.1,r=45+b.f*12,k=b.i%2?1:-1,o=Math.ceil(b.i/2)*2.2,x=P.x+Math.cos(a)*(r+k*o),z=P.z+Math.sin(a)*(r+k*o);b.g.position.set(x-Math.sin(a)*-o*.8,24+b.f*5+Math.sin(now+b.f)*2,z+Math.cos(a)*-o*.8);b.g.rotation.y=-a;const w=Math.sin(now*7+b.ph)*.6;b.a.rotation.z=w;b.b.rotation.z=-w;b.g.visible=dayl>.25}
+  for(const d of deer){if(Math.hypot(d.x-P.x,d.z-P.z)>85){const a=Math.random()*6.283,r=45+Math.random()*30,x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r;d.g.visible=false;if(Math.abs(x)>HALF-10||Math.abs(z)>HALF-10||flat(x,z)<.97||biome(x,z)===1)continue;d.x=x;d.z=z;d.g.visible=true}
+    const pd=Math.hypot(d.x-P.x,d.z-P.z),scare=pd<13;let sp=0;if(scare){d.a=Math.atan2(d.x-P.x,d.z-P.z);sp=11;d.t=1}else if((d.t-=dt)<=0){d.t=2+Math.random()*4;d.a+=(Math.random()-.5)*2.5;d.go=Math.random()<.5}else if(d.go)sp=1.6;
+    d.x+=Math.sin(d.a)*sp*dt;d.z+=Math.cos(d.a)*sp*dt;collide(d,.6);d.ph+=sp*dt*1.3;d.legs.forEach((l,i)=>l.rotation.x=sp?Math.sin(d.ph+(i%3?Math.PI:0))*.7:0);d.g.position.set(d.x,H(d.x,d.z)+(sp>5?Math.abs(Math.sin(d.ph))*.5:0),d.z);d.g.rotation.y=d.a}}
+function aliveTick(dt,zone,started){cullTick();skyTick(dt);wildTick(dt);sayTick(dt);telTick(dt);if(!started)return;if(!zone&&windT>0)windT-=dt;boonTick(dt,zone);themeTick(dt,zone);eventTick(dt,zone);musicTick(dt)}
+
+// speed: skip characters you cannot see, shadows only up close, free memory of the fallen
+const camF=new THREE.Vector3();
+function cull(o,x,z){const dx=x-camera.position.x,dz=z-camera.position.z,d=Math.hypot(dx,dz),f=Math.hypot(camF.x,camF.z)||1;o.g.visible=d<16||(d<170&&(dx*camF.x+dz*camF.z)/(d*f)>.45);if(o.bar)o.bar.visible=o.g.visible&&d<90;const sh=d<38;if(o.sh!==sh){o.sh=sh;o.g.traverse(m=>{if(m.isMesh)m.castShadow=sh})}}
+function cullTick(){camera.getWorldDirection(camF);for(const e of enemies)cull(e,e.x,e.z);for(const v of villagers)cull(v,v.x,v.z);for(const s of strand)cull(s,s.x,s.z)}
+function free(o){scene.remove(o.g);o.g.traverse(m=>{if(!m.isMesh)return;if(m.skeleton)m.skeleton.dispose();if(!o.R)m.geometry.dispose();m.material.dispose()});if(o.R)o.R.mixer.stopAllAction()}
+function freeBar(e){scene.remove(e.bar);e.bar.geometry.dispose();e.bar.material.dispose()}
 
 // ---------- main loop ----------
 const clock=new THREE.Clock();let hudT=0,curBio=-1,saveT=0;for(let i=0;i<AN;i++)respawnAmb(i,0,true);const tmpC=new THREE.Color();
 function update(dt){const started=!$('start'),now=performance.now();let moving=false;
   if(!P.dead&&started){const f=fwd(),rt=new THREE.Vector3(Math.cos(cam.yaw),0,-Math.sin(cam.yaw));const mx=(keys.d?1:0)-(keys.a?1:0),mz=(keys.w?1:0)-(keys.s?1:0);
     const mv=f.multiplyScalar(mz).add(rt.multiplyScalar(mx));moving=mv.lengthSq()>0;if(moving){mv.normalize();if(P.castT<=0)P.face=Math.atan2(mv.x,mv.z)}
-    let spd=10;if(P.dashT>0){P.dashT-=dt;spd=34;if(!moving)mv.set(Math.sin(P.face),0,Math.cos(P.face));burst(new THREE.Vector3(P.x,P.y+1.2,P.z),ECOL,1,2)}
+    let spd=10*(1+.1*bn('swift'));if(P.dashT>0){P.dashT-=dt;spd=34;if(!moving)mv.set(Math.sin(P.face),0,Math.cos(P.face));burst(new THREE.Vector3(P.x,P.y+1.2,P.z),ECOL,1,2)}
     P.x=Math.max(-HALF+4,Math.min(HALF-4,P.x+mv.x*spd*dt));P.z=Math.max(-HALF+4,Math.min(HALF-4,P.z+mv.z*spd*dt));collide(P,.6);
     if(keys[' ']&&P.on){P.vy=12;P.on=false}}
   P.vy-=32*dt;P.y+=P.vy*dt;const gy=H(P.x,P.z);if(P.y<=gy){if(!P.on&&P.vy<-8)burst(new THREE.Vector3(P.x,gy+.2,P.z),'#c8b090',8,4,.7);P.y=gy;P.vy=0;P.on=true}
@@ -457,27 +583,27 @@ function update(dt){const started=!$('start'),now=performance.now();let moving=f
   PG.rotation.y+=(((P.face-PG.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*12);PG.visible=!(P.inv>0&&Math.floor(P.inv*20)%2);
   shieldM.visible=P.sh>0;if(P.sh>0){shieldM.position.set(P.x,P.y+1.4,P.z);const ss=1+Math.sin(performance.now()/180)*.05;shieldM.scale.set(ss,ss*1.15,ss);shieldM.material.opacity=Math.min(.38,.14+P.sh/220)}
   const zone=zoneAt(P.x,P.z);nearCrypt=CRYPTS.find(c=>Math.hypot(c.x-P.x,c.z-P.z)<8)||null;nearHouse=HOUSES.find(h=>Math.hypot(h.x-P.x,h.z-P.z)<6.8)||null;{const ci=ZONES.findIndex(z=>z.rev!==false&&Math.hypot(z.x-P.x,z.z-P.z)<5);nearCamp=ci<0?null:ci}
-  if(zone){P.hp=Math.min(P.hpMax,P.hp+P.hpMax*.12*dt);P.mp=Math.min(P.mpMax,P.mp+20*dt)}else if(P.exh<=0)P.mp=Math.min(P.mpMax,P.mp+7*dt);
+  if(zone){P.hp=Math.min(P.hpMax,P.hp+P.hpMax*.12*dt);P.mp=Math.min(P.mpMax,P.mp+20*dt)}else if(P.exh<=0)P.mp=Math.min(P.mpMax,P.mp+7*(1+.4*bn('mana'))*dt);
   villTick(dt);
-  if(started&&!P.dead){waveAge+=dt;waveT-=dt;if((enemies.length===0&&waveT<=0)||waveAge>40){spawnWave();waveT=3}if(enemies.length===0&&waveT>3)waveT=3}
-  for(const e of [...enemies]){const far=e.rz&&Math.hypot(P.x-e.x,P.z-e.z)>30,dx=(far?e.rz.x:P.x)-e.x,dz=(far?e.rz.z:P.z)-e.z,d=Math.hypot(dx,dz)||1;e.ph+=dt;let sp=e.T.spd*dt*(e.frz>0?0:e.slw>0?.4:1);e.frz-=dt;e.slw-=dt;e.sealT-=dt;
+  if(started&&!P.dead){if(!zone&&!inCryptFight()&&!(ev&&ev.on)){waveAge+=dt;waveT-=dt;if((enemies.length===0&&waveT<=0)||(waveAge>75&&enemies.length<8)){spawnWave();waveT=4}}}
+  for(const e of [...enemies]){if(e.gone)continue;const al=e.T.flee?null:allyNear(e,zone),tg=al||P,far=!al&&e.rz&&Math.hypot(P.x-e.x,P.z-e.z)>30,dx=(far?e.rz.x:tg.x)-e.x,dz=(far?e.rz.z:tg.z)-e.z,d=Math.hypot(dx,dz)||1;e.ph+=dt;let sp=e.T.spd*dt*(e.frz>0?0:e.slw>0?.4:1);e.frz-=dt;e.slw-=dt;e.sealT-=dt;
     if(e.dotT>0){const before=Math.ceil(e.dotT);e.dotT-=dt;if(Math.ceil(e.dotT)<before){hurt(e,e.dot);if(!enemies.includes(e))continue}}
-    if(e.T.ranged&&d<22)sp=-sp*.6;e.x+=dx/d*sp;e.z+=dz/d*sp;e.x+=e.kx*dt;e.z+=e.kz*dt;e.kx*=.9;e.kz*=.9;
+    if(special(e,dt,d,zone))continue;if(theme==='blood')sp*=1.2;if(e.T.flee)sp=d<45?-sp:0;if(e.T.ranged&&d<22)sp=-sp*.6;e.x+=dx/d*sp;e.z+=dz/d*sp;e.x+=e.kx*dt;e.z+=e.kz*dt;e.kx*=.9;e.kz*=.9;
     for(const o of enemies){if(o===e)continue;const ox=e.x-o.x,oz=e.z-o.z,od=Math.hypot(ox,oz);if(od>0&&od<e.r+o.r){e.x+=ox/od*.08;e.z+=oz/od*.08}}
     if(!e.T.fly)collide(e,e.r*.8);
     for(const s of ZONES){const sx=e.x-s.x,sz=e.z-s.z,sd=Math.hypot(sx,sz);if(sd<s.r+e.r){e.x=s.x+sx/(sd||1)*(s.r+e.r);e.z=s.z+sz/(sd||1)*(s.r+e.r)}}
-    const gy2=H(e.x,e.z);e.y=e.T.fly?gy2+3.2+Math.sin(e.ph*2)*.6:gy2;e.g.position.set(e.x,e.y+(e.type==='slime'?Math.abs(Math.sin(e.ph*5))*.5:0),e.z);if(e.frz<=0)e.g.rotation.y=Math.atan2(dx,dz);
+    const gy2=H(e.x,e.z);e.y=e.T.fly?gy2+3.2+Math.sin(e.ph*2)*.6:gy2;e.g.position.set(e.x,e.y+(e.type==='slime'?Math.abs(Math.sin(e.ph*5))*.5:0),e.z);if(e.frz<=0)e.g.rotation.y=Math.atan2(dx,dz)+(e.T.flee?Math.PI:0);e.x=Math.max(-HALF+5,Math.min(HALF-5,e.x));e.z=Math.max(-HALF+5,Math.min(HALF-5,e.z));
     if(e.R){if(e.R.lock>0)e.R.lock-=dt;else play(e.R,e.frz>0?'Idle':e.T.walk);e.R.mixer.update(dt*(e.sealT>0?0:1))}
     else if(e.type==='slime'){const sq=Math.abs(Math.sin(e.ph*5));e.body.scale.set(1+(1-sq)*.15,.65+sq*.25,1+(1-sq)*.15)}
     else if(e.type==='wisp'){e.halo.rotation.x=e.ph*1.5;e.halo.rotation.y=e.ph;e.orbs.forEach((b,i)=>b.position.set(Math.cos(e.ph*3+i*2.1)*1.1,Math.sin(e.ph*4+i)*.4,Math.sin(e.ph*3+i*2.1)*1.1))}
     else{animWalk(e,e.ph*(e.type==='runner'?14:6),e.frz>0?0:.7);if(e.swingT>0){e.swingT-=dt;e.armR.rotation.x=-2.2*Math.sin(e.swingT/.35*Math.PI)}}
     const fl=e.flash>0||e.sealT>0;if(fl!==e.fl){e.fl=fl;for(const m of e.mats){m.emissive.setHex(fl?(e.sealT>0?0xb080ff:0xffffff):m.userData.em);m.emissiveIntensity=fl?.8:m.userData.ei}}e.flash-=dt;
     e.bar.position.set(e.x,e.y+e.cy*2+.9+(e.T.fly?1.2:0),e.z);e.bar.quaternion.copy(camera.quaternion);e.bar.scale.x=Math.max(.01,e.hp/e.hpMax);
-    e.cd-=dt;if(!zone&&e.frz<=0&&d<e.r+1.1&&e.cd<=0&&Math.abs(P.y-gy2)<3){hitPlayer(e.dmg);e.cd=1;e.swingT=.35;if(e.R)oneShot(e.R,'1H_Melee_Attack_Chop',.5)}
-    if(e.T.ranged&&e.frz<=0){e.shoot-=dt;if(e.shoot<=0&&d<45&&!zone){e.shoot=2.2;if(e.R)oneShot(e.R,'Spellcast_Shoot',.6);const from=new THREE.Vector3(e.x,e.y,e.z),dir=new THREE.Vector3(P.x-e.x,P.y+1.4-e.y,P.z-e.z).normalize();shoot(from,dir,20,.45,'#c080ff',true,{dmg:e.dmg})}}}
-  for(const d of [...dying]){d.t-=dt;d.e.R.mixer.update(dt);if(d.t<=0){scene.remove(d.e.g);dying.splice(dying.indexOf(d),1)}}
+    e.cd-=dt;if((al||!zone)&&!e.T.flee&&!e.T.bomb&&e.frz<=0&&d<e.r+1.1&&e.cd<=0&&(al||Math.abs(P.y-gy2)<3)){if(al)hitAlly(al,e.dmg);else hitPlayer(e.dmg);e.cd=1;e.swingT=.35;if(e.R)oneShot(e.R,'1H_Melee_Attack_Chop',.5)}
+    if(e.T.ranged&&e.frz<=0){e.shoot-=dt;if(e.shoot<=0&&al){e.shoot=2.2;if(e.R)oneShot(e.R,'Spellcast_Shoot',.6);beamFx(new THREE.Vector3(e.x,e.y+e.cy,e.z),new THREE.Vector3(al.x,H(al.x,al.z)+1.4,al.z),'#c080ff');hitAlly(al,e.dmg)}else if(e.shoot<=0&&d<45&&!zone){e.shoot=2.2;if(e.R)oneShot(e.R,'Spellcast_Shoot',.6);const from=new THREE.Vector3(e.x,e.y,e.z),dir=new THREE.Vector3(P.x-e.x,P.y+1.4-e.y,P.z-e.z).normalize();shoot(from,dir,20,.45,'#c080ff',true,{dmg:e.dmg})}}}
+  for(const d of [...dying]){d.t-=dt;d.e.R.mixer.update(dt);if(d.t<=0){free(d.e);dying.splice(dying.indexOf(d),1)}}
   towersTick(dt);if(started){fragTick(dt);strandTick(dt);cryptTick(dt);raidTick(dt);citTick()}
-  meleeT-=dt;if(meleeT<=0&&!P.dead&&started&&!zone){const e=enemies.find(e=>Math.hypot(e.x-P.x,e.z-P.z)<e.r+2.8&&!e.T.fly);if(e){meleeT=.45;P.face=Math.atan2(e.x-P.x,e.z-P.z);P.castT=.25;if(PM)oneShot(PM,'1H_Melee_Attack_Chop',.35);hurt(e,(6+S.lv*2)*(1+.03*rankIdx()));ring(P.x,P.z,3.2,ECOL)}}
+  meleeT-=dt;if(meleeT<=0&&!P.dead&&started&&!zone){const e=enemies.find(e=>Math.hypot(e.x-P.x,e.z-P.z)<e.r+2.8&&!e.T.fly);if(e){meleeT=.45;P.face=Math.atan2(e.x-P.x,e.z-P.z);P.castT=.25;if(PM)oneShot(PM,'1H_Melee_Attack_Chop',.35);hurt(e,(6+S.lv*2)*(1+.03*rankIdx())*(1+.5*bn('melee'))*(wind()?1.5:1));ring(P.x,P.z,3.2,ECOL)}}
   for(const f of [...familiars]){f.l-=dt;f.cd-=dt;const a=now/500+familiars.indexOf(f)*3;f.m.position.set(P.x+Math.cos(a)*1.6,P.y+3+Math.sin(now/300)*.3,P.z+Math.sin(a)*1.6);
     if(f.cd<=0&&!zone){const t=target(f.m.position);if(t&&Math.hypot(t.x-P.x,t.z-P.z)<40){f.cd=.7;shoot(f.m.position.clone(),new THREE.Vector3(t.x-f.m.position.x,t.y+t.cy-f.m.position.y,t.z-f.m.position.z).normalize(),36,.25,f.col,false,{dmg:f.dmg,fx:[],dot:false})}}if(f.l<=0)killFam(f)}
   for(const o of [...orbs]){o.l-=dt;o.a+=dt*4;o.m.position.set(P.x+Math.cos(o.a)*3.2,P.y+1.6,P.z+Math.sin(o.a)*3.2);for(const e of zone?[]:enemies){if(Math.hypot(e.x-o.m.position.x,e.z-o.m.position.z)<e.r+.8&&!((o.hit.get(e)||0)>now)){o.hit.set(e,now+500);applyHit(e,o.info)}}
@@ -495,7 +621,7 @@ function update(dt){const started=!$('start'),now=performance.now();let moving=f
   for(const b of [...beams]){b.l-=dt;b.m.material.opacity=b.l/.25;if(b.l<=0){scene.remove(b.m);beams.splice(beams.indexOf(b),1)}}
   for(const s of ZONES){s.fire.scale.y=1+Math.sin(now/120+s.x)*.15;s.light.intensity=70+Math.sin(now/90+s.z)*15;s.ring.material.opacity=.45+Math.sin(now/500)*.15}
   const bi=biome(P.x,P.z);if(bi!==curBio){curBio=bi;amat.color.set(AMB[bi].c);for(let i=0;i<AN;i++)respawnAmb(i,bi,true)}
-  tmpC.set(BIO[bi].sky);skyCol.lerp(tmpC,Math.min(1,dt*1.5));scene.fog.color.copy(skyCol);
+  tmpC.set(BIO[bi].sky);aliveTick(dt,zone,started);skyCol.lerp(tmpC,Math.min(1,dt*1.5));scene.fog.color.copy(skyCol);
   for(let i=0;i<AN;i++){const v=avel[i];apos[i*3]+=v[0]*dt;apos[i*3+1]+=v[1]*dt;apos[i*3+2]+=v[2]*dt;const gh=H(apos[i*3],apos[i*3+2]);
     if(Math.abs(apos[i*3]-P.x)>36||Math.abs(apos[i*3+2]-P.z)>36||apos[i*3+1]<gh||apos[i*3+1]>gh+20)respawnAmb(i,bi)}ageo.attributes.position.needsUpdate=true;
   sun.position.set(P.x+60,P.y+120,P.z+30);sun.target.position.set(P.x,P.y,P.z);
@@ -504,10 +630,10 @@ function update(dt){const started=!$('start'),now=performance.now();let moving=f
   if((saveT+=dt)>15){saveT=0;persist()}
   bannerT-=dt;if(bannerT<=0)$('banner').style.opacity=0;
   if((hudT+=dt)>.1){hudT=0;questTick();$('nm').innerHTML=`<b style="color:${ECOL}">${S.g.name}</b> · Lv ${S.lv} · ★${S.stars}`;$('hpb').style.width=Math.max(0,P.hp/P.hpMax*100)+'%';$('mpb').style.width=P.mp/P.mpMax*100+'%';$('xpb').style.width=(S.xp/xpNeed()*100)+'%';
-    $('info').innerHTML=`HP ${Math.max(0,Math.ceil(P.hp))}/${P.hpMax}${P.sh?' · 🛡 '+P.sh:''} · Mana ${Math.floor(P.mp)} · XP ${S.xp}/${xpNeed()}<br>Wave ${wave} · Enemies ${enemies.length} · Kills ${kills} · Gold ${S.gold||0}<br>Region: ${BIO[bi].n}<br><span style="color:#ffd27a">Quest: ${questText()}</span>${keys.r?' · <b style="color:#ffd27a">OVERCHARGE</b>':''}`;
+    $('info').innerHTML=`HP ${Math.max(0,Math.ceil(P.hp))}/${P.hpMax}${P.sh?' · 🛡 '+P.sh:''} · Mana ${Math.floor(P.mp)} · XP ${S.xp}/${xpNeed()}<br>${zone?'Waves paused while you rest':'Wave '+wave} · Enemies ${enemies.length} · Kills ${kills} · Gold ${S.gold||0}<br>Region: ${BIO[bi].n}<br><span style="color:#ffd27a">Quest: ${questText()}</span>${strand.some(x=>x.follow)?'<br>Companions: '+strand.filter(x=>x.follow).length:''}${Object.keys(S.boon).some(bn)?'<br><span style="color:#9ad7ff">Boons: '+Object.keys(S.boon).filter(bn).map(k=>BOONS[k][0]+(bn(k)>1?' ×'+bn(k):'')).join(', ')+'</span>':''}${wind()?'<br><b style="color:#7dff9a">Second Wind: +50% damage, half damage taken ('+Math.ceil(windT)+'s)</b>':''}${keys.r?' · <b style="color:#ffd27a">OVERCHARGE</b>':''}`;
     SP.forEach((s,i)=>{const el=$('cd_'+i);if(el&&s){el.style.height=(CD[i]/((s.cd||0)+.6)*100)+'%';el.parentElement.style.opacity=P.mp<s.cost?.5:1}});
     $('zone').textContent=nearCrypt&&!zone?(nearCrypt.active?'The crypt is awake: defeat its guardians!':nearCrypt.cd>0?'The crypt is sealed for '+Math.ceil(nearCrypt.cd)+'s':'Press F: awaken the Forgotten Crypt (3 waves + a guardian, big rewards)'):nearCamp!=null?'Press F: manage '+ZONES[nearCamp].n:nearHouse?'Press F: open the '+nearHouse.n:zone?`Safe zone: ${zone.n}. Enemies can't enter, you heal here, and spells are sealed.`:'';drawMini()}}
 function frame(){const dt=Math.min(.05,clock.getDelta());if(!menuOpen)update(dt);if(composer)composer.render();else renderer.render(scene,camera);requestAnimationFrame(frame)}
 applyTowns();camera.position.set(0,12,24);frame();
-window.__g3d={P,S,SP,enemies,spawnWave,castSlot,ZONES,collide};
+window.__g3d={P,renderer,composer,scene,get S(){return S},get SP(){return SP},enemies,spawnWave,castSlot,ZONES,collide,strand,TW,villagers,addStrand,startEvent,get ev(){return ev},get wave(){return wave},set wave(v){wave=v;setMult()},get offer(){return offer},pickBoon,hitPlayer,applyTowns,openTown,spawn,update,get windT(){return windT},set tod(v){tod=v}};
 </script></body></html>
