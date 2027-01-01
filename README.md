@@ -35,6 +35,14 @@ A 3D open-world magic game that runs in the browser.
 - First win: an Epic or better staff and a permanent relic. Rematches are 5 levels harder each time.
 - Waves pause during a boss fight, and losing one does not push the waves back.
 
+## Crypts
+- Four crypts (purple on the map, N), each with its own challenge and guardian. Press F at the door to start.
+- Slag Forge: put out four braziers between spinning arms of fire, then beat Slagheart.
+- Drowned Chapel: catch seven lost souls and bring them to the door, then beat the Drowned Bell.
+- Widow's Nest: destroy five egg sacs before they fill the nest with spiders, then beat the Pale Widow.
+- Hall of the Hollow King: repeat the rune pattern three times, then beat the Hollow King.
+- Each clear raises that crypt's level: better loot, tougher fights, and a random twist (Restless, Stormbound, Gilded or Cursed).
+
 ## Companion skills
 - Companions learn a special move at levels 3, 8 and 15 and use it on their own outside towns. Press C to see them.
 - Soldier: Whirlwind, Stand Firm, Earthbreaker. Mage: Chain Lightning, Frost Nova, Starfall. Healer: Healing Circle, Light Ward, Guardian Light.
