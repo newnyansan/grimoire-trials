@@ -66,3 +66,4 @@ A 3D open-world magic game that runs in the browser.
 - Merit ranks never end. Each rank gives +3% damage and a merit point to spend in the Knight Hall, where the four squads also give working bonuses.
 - Techniques, spell combos, technique evolutions, Forge catalysts and the Spirit and Dark Pacts all work in the 3D world. New keys: B Mana Field, H flight, T pact power.
 - Quests never run out: three bounties at a time, daily and weekly goals. Press J for the quest log.
+- Town sieges: armies march on your towns in three waves, with Ram Beasts, Stonehurlers and a Warlord. Town level, defense rank, towers and defenders decide how long the walls hold. Press Y to rush there, or sound the war horn at a town campfire to start one.
