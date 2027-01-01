@@ -40,3 +40,9 @@ A 3D open-world magic game that runs in the browser.
 - Soldier: Whirlwind, Stand Firm, Earthbreaker. Mage: Chain Lightning, Frost Nova, Starfall. Healer: Healing Circle, Light Ward, Guardian Light.
 - Bosses have less health when you bring fewer companions.
 - A full town explains why recruiting is off, and can change a defender's job instead.
+
+## Armor and rings
+- Wear one armor and two rings. They come in five rarities, can be upgraded with gold and materials, and armor shows on your mage.
+- Armor: Battle Plate (health, less damage taken), Wind Cloak (health, speed), Archmage Robe (health, mana, mana recovery). Rare and better armor has a special trait.
+- Nine kinds of rings, from spell damage to faster recharge or stronger companions.
+- Found in crypts, treasure chests, on Champions and region bosses, and sometimes on normal enemies. Press C to manage your gear.
