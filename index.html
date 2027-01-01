@@ -66,6 +66,7 @@ function syncLevel(){const o={hp:S.hpMax,mp:S.mpMax,sp:0};S.hpMax=Math.max(S.hpM
     if(q.src==='forge'&&!q.fus){const f=q.shape||(q.kind==='summon'?'summon':fx.includes('area')?'area':'bolt'),m=fx.filter(x=>x!=='area'),r=Math.max(0,Math.min(5*(m.length+1),(q.cost/(m.includes('echo')?1.6:1)-6-4*m.length-(X[f]||0))/2));p=12*k*(1+.1*r)*(m.includes('big')?1.15:1)}
     p=Math.round(p);if(p>q.power){q.power=p;o.sp++}}}
   return S.hpMax>o.hp||S.mpMax>o.mp||o.sp?o:null}
+if(!S.lvFix2){S.lvFix2=1;const k=(S.g.mult||1)*powLv(S.lv),B={dmg:12,heal:13,shield:13,dot:5,summon:6};for(const q of S.g.spells)if(B[q.kind]&&q.power<B[q.kind]*k)q.power=Math.round(B[q.kind]*k)} // spells forged with the old, weak recipe
 const LVUP=syncLevel(),lvNext=()=>'Next level: +'+(hpLv(S.lv+1)-hpLv(S.lv))+' health, +'+(mpLv(S.lv+1)-mpLv(S.lv))+' mana, +6% spell power, faster mana recovery';
 const EL=S.g.el,ECOL=EL_COL[EL]||'#c9a54a';
 const xpNeed=()=>Math.round(40*Math.pow(1.35,S.lv-1));
@@ -529,7 +530,10 @@ function towersTick(dt){ZONES.forEach((z,i)=>{if(!z.rev||!z.towers)return;const 
     const from=new THREE.Vector3(t.x,H(t.x,t.z)+t.y,t.z);shoot(from,new THREE.Vector3(e.x-from.x,e.y+e.cy-from.y,e.z-from.z).normalize(),48,.45,def>=7?'#ffe14d':def>=3?'#ff8040':'#ffd27a',false,{dmg:Math.round((8+S.lv*2)*tpow(z)),fx:def>=7?['area','chain']:def>=3?['area']:[],dot:false,fam:def>=7?'bolt':def>=3?'fire':'star',col:def>=7?'#ffe14d':'#ff8040'})});
   if(def>=5&&(z.wcd=(z.wcd||0)-dt)<=0){const c=near.filter(e=>!e.gone&&Math.hypot(e.x-z.x,e.z-z.z)<z.r+9);if(c.length){z.wcd=7;ring(z.x,z.z,z.r+9,'#9ee7ff');for(const e of c){const dx=e.x-z.x,dz=e.z-z.z,d=Math.hypot(dx,dz)||1;e.slw=3;e.kx=dx/d*16;e.kz=dz/d*16;if(def>=10)hurt(e,(12+S.lv*3)*tpow(z))}}}})}
 function need(n,h,label){return '<li style="color:'+(h>=n?'#7dff9a':'#ff8a8a')+'">'+(h>=n?'✔ ':'✘ ')+n+' '+label+' · you have '+h+(h>=n?'':' (need '+(n-h)+' more)')+'</li>'}
-function closePanel(re){const d=$('tpanel');if(d)d.remove();menuOpen=false;if(re===true)relock()}
+// windows rebuild themselves on every click: keep your place and size unless it is a different window or tab
+const pKey=d=>[d.dataset.job,d.dataset.k,ptab,smithI,(d.querySelector('h2')||{}).textContent].join('|').replace(/[0-9]/g,'');let pScr=null;
+new MutationObserver(()=>{const d=$('tpanel');if(!d||d.dataset.key)return;d.dataset.key=pKey(d);if(pScr&&pScr.k===d.dataset.key&&performance.now()-pScr.t<400){d.style.minHeight=pScr.h+'px';d.scrollTop=pScr.y}pScr=null}).observe(document.body,{childList:true});
+function closePanel(re){{const d=$('tpanel');if(d&&d.dataset.key)pScr={k:d.dataset.key,y:d.scrollTop,h:d.offsetHeight,t:performance.now()}}const d=$('tpanel');if(d)d.remove();menuOpen=false;if(re===true)relock()}
 function openTown(i){closePanel();menuOpen=true;document.exitPointerLock();for(const k in keys)keys[k]=0;const z=ZONES[i],lv=TW[i].lv,c=COST[lv+1],m=ZMAT(i),have=S.mats[m]||0,gold=S.gold||0,seal=S.mats['Seal Fragment']||0;
   const can=!!c&&gold>=c.gold&&have>=c.mat&&seal>=(c.seal||0);
   const others=ZONES.map((o,j)=>j!==i&&o.rev&&(TW[j].lv>=1||j===0)?'<button onclick="__town.travel('+j+')">'+o.n+'</button> ':'').join('');
