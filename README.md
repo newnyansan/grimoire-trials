@@ -34,3 +34,9 @@ A 3D open-world magic game that runs in the browser.
 - Most attacks are marked on the ground first. Bosses get a second phase at half health and sometimes tire, taking 50% more damage.
 - First win: an Epic or better staff and a permanent relic. Rematches are 5 levels harder each time.
 - Waves pause during a boss fight, and losing one does not push the waves back.
+
+## Companion skills
+- Companions learn a special move at levels 3, 8 and 15 and use it on their own outside towns. Press C to see them.
+- Soldier: Whirlwind, Stand Firm, Earthbreaker. Mage: Chain Lightning, Frost Nova, Starfall. Healer: Healing Circle, Light Ward, Guardian Light.
+- Bosses have less health when you bring fewer companions.
+- A full town explains why recruiting is off, and can change a defender's job instead.
