@@ -65,3 +65,4 @@ A 3D open-world magic game that runs in the browser.
 - Every level raises health, mana, mana recovery and spell power (+6%). Older saves are adjusted to their level when the game opens, and new spells are made at your level's strength.
 - Merit ranks never end. Each rank gives +3% damage and a merit point to spend in the Knight Hall, where the four squads also give working bonuses.
 - Techniques, spell combos, technique evolutions, Forge catalysts and the Spirit and Dark Pacts all work in the 3D world. New keys: B Mana Field, H flight, T pact power.
+- Quests never run out: three bounties at a time, daily and weekly goals. Press J for the quest log.
