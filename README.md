@@ -67,3 +67,4 @@ A 3D open-world magic game that runs in the browser.
 - Techniques, spell combos, technique evolutions, Forge catalysts and the Spirit and Dark Pacts all work in the 3D world. New keys: B Mana Field, H flight, T pact power.
 - Quests never run out: three bounties at a time, daily and weekly goals. Press J for the quest log.
 - Town sieges: armies march on your towns in three waves, with Ram Beasts, Stonehurlers and a Warlord. Town level, defense rank, towers and defenders decide how long the walls hold. Press Y to rush there, or sound the war horn at a town campfire to start one.
+- Region elites: the Bramblelord, Cinder Scorpion, Glacier Mammoth, Tempest Griffin and Mire Hydra roam the map (diamonds on the map, N). Each has its own attacks and a trophy that makes you permanently stronger, up to 5 times.
