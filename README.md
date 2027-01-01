@@ -79,3 +79,4 @@ A 3D open-world magic game that runs in the browser.
 - Spell mastery: spells level up as you use them (+2% power each). At mastery 3, 6 and 10 you pick a new effect, such as Seeker, Executioner or Cataclysm. Press K.
 - New Game+: after beating Archmage Veyl, step through the World Gate at the Hollow Citadel (or press J) to start a stronger world with your mage. Cursed enemies, Eternal items, new attacks for Veyl and a lasting legacy bonus each time.
 - New Game+ bosses: Gorrath the World Eater (a burrowing worm) and Ossuar the Grave Dragon wait in their lairs. Beat both to wake Vharn the Hollow Titan. Each has its own attacks and relic, and the first win in each world drops an Eternal item.
+- New Game+ waves: Dome Bearers, Gravecallers, Hex Eyes, Horned Beetles and Rifts, with five wave types built around them. Waves keep up with your level and get easier after each defeat in a row. Clearing waves in a row builds a streak with more gold, XP and gear.
