@@ -59,3 +59,5 @@ A 3D open-world magic game that runs in the browser.
 
 ## Fuse and delete spells
 - At the Grimoire Lectern, delete spells you don't use or fuse two into one. The game suggests good pairs from the spells you own.
+- Page Binding and the Spell Forge suggest spells for the style you pick (big damage, hit many, stay alive and more), ready to make in one click.
+- Auto-fuse turns weak spells into extra power for the better spell of the same kind.
