@@ -100,11 +100,10 @@ function screenHub(){
   const g=S.g,need=xpNeed();
   app.innerHTML=`<h1>Grimoire Trials</h1><div class="card"><h2 class="r${g.rarity}">${g.name} <span class="mute">(${RARITY[g.rarity]} · ${'✦'.repeat(g.marks||3)})</span></h2><p class="mute">Element family: ${[g.el,g.el2].filter(Boolean).map(x=>(FAMOF(x)||'none')).join(' + ')}</p>
   <p>Level ${S.lv} · XP ${S.xp}/${need} · HP ${S.hpMax} · Mana ${S.mpMax} · Best wave ${S.best}</p>${bar(S.xp,need,'var(--acc)')}
-  ${spellList(g.spells)}<p><b>Rank:</b> ${rankName(rankIdx())} ★${S.stars||0}${S.squad?' · <b style="color:'+SQ[S.squad].col+'">'+SQ[S.squad].n+'</b>':''}</p><p><b>Story:</b> ${storyLine()}</p>${S.pact?'<p><b>Pact:</b> '+(S.pact==='spirit'?'Spirit':'Dark')+' (press T in battle)</p>':''}<p><b>Techniques</b> <span class="mute">(unlock by leveling)</span></p>${TECH.map(t=>`<div class="${S.lv>=t[1]?"":"mute"}">${S.lv>=t[1]?"✔":"🔒 Lv "+t[1]} <b>${t[0]}</b> — ${t[2]}</div>`).join("")}<p><b>Combos</b> <span class="mute">(cast two different spells within 1s)</span></p><div class="mute">${Object.entries(COMBOS).map(([k,v])=>`<b>${v}</b>: ${k.split('>').map(x=>KN[x]).join(' → ')} (${COMBO_INFO[v]})`).join('<br>')}</div><p class="mute">Materials: ${Object.entries(S.mats||{}).filter(x=>x[1]).map(([k,v])=>k+' ×'+v).join(', ')||'none yet (enemies drop them)'}</p><p class="mute">Items: ${Object.entries(S.inv).filter(x=>x[1]).map(([k,v])=>`<span class="tag" title="${ITEMS[k]}">${k} ×${v}</span>`).join('')||'none yet (enemies drop them; bosses drop Star Dust)'}</p><p>
-  <button onclick="startFight()">Fight wave ${S.wave}</button>
+  ${spellList(g.spells)}<p><b>Rank:</b> ${rankName(rankIdx())} ★${S.stars||0}${S.squad?' · <b style="color:'+SQ[S.squad].col+'">'+SQ[S.squad].n+'</b>':''}</p><p><b>Story:</b> ${storyLine()}</p>${S.pact?'<p><b>Pact:</b> '+(S.pact==='spirit'?'Spirit':'Dark')+' (press T outside town)</p>':''}<p><b>Techniques</b> <span class="mute">(unlock by leveling)</span></p>${TECH.map(t=>`<div class="${S.lv>=t[1]?"":"mute"}">${S.lv>=t[1]?"✔":"🔒 Lv "+t[1]} <b>${t[0]}</b> — ${t[2]}</div>`).join("")}<p><b>Combos</b> <span class="mute">(cast two different spells within 1.5 seconds)</span></p><div class="mute">${Object.entries(COMBOS).map(([k,v])=>`<b>${v}</b>: ${k.split('>').map(x=>KN[x]).join(' → ')} (${COMBO_INFO[v]})`).join('<br>')}</div><p class="mute">Materials: ${Object.entries(S.mats||{}).filter(x=>x[1]).map(([k,v])=>k+' ×'+v).join(', ')||'none yet (enemies drop them)'}</p><p class="mute">Items: ${Object.entries(S.inv).filter(x=>x[1]).map(([k,v])=>`<span class="tag" title="${ITEMS[k]}">${k} ×${v}</span>`).join('')||'none yet (found in chests and crypts, or dropped by champions)'}</p><p>
   <button onclick="screenPages()">📜 Page Binding</button><button onclick="screenFuse()">Fuse or delete spells</button><button onclick="screenTree()">Skill Trees</button><button onclick="screenBackup()">Backup</button><button onclick="screenLoadout()">Builds (using ${(S.bi||0)+1})</button><button onclick="screenForge()">Spell Forge (${S.forgePts} pts)</button>
   <button onclick="if(confirm('Abandon this grimoire and retake the trial?')){localStorage.removeItem('grimoire');S=null;app.innerHTML=''}">New grimoire</button><button onclick="app.innerHTML=''">Close</button></p>
-  <p class="mute">Walk to the Spell Forge or Wave Portal in town to use them. You earn 1 Forge point every 3 levels, and your grimoire grants a new spell every 2 levels. Visit the Spell Sage in town to design spells by describing them. Enemies grow ~18% stronger every wave. Every 5th wave has a boss.</p></div>`;
+  <p class="mute">You earn 1 Forge point every 3 levels, and your grimoire grants a new spell every 2 levels. Visit the Spell Sage in town to design spells by describing them.</p></div>`;
 }
 const xpNeed=()=>Math.round(40*Math.pow(1.35,S.lv-1));
 
@@ -238,12 +237,10 @@ function say(m,keep){if(G){if(keep)G.msgs.push(m);G.banner=m;G.bT=120}}
 function hurt(e,d,nw){if(e.dead)return;if(e.ward&&!nw)return pop(e,'warded','#ccc');if(e.type==='ghost'&&!e.vis&&!nw)return pop(e,'phased','#ccc');sfx('hit');burst(e.x+e.w/2,e.y+e.h/2,'#fff',5,1.5);G.shake=Math.max(G.shake,1.5);if(e.tr.includes('armored')&&!nw)d=Math.round(d*.7);if(e.sealT>0)d=Math.round(d*1.25);if(S.pact&&G.mode==='fight'&&!(G.frenzy>0))G.meter=Math.min(100,(G.meter||0)+(S.pact==='dark'?5:4));if(e.type)G.lastType=e.type;e.hp-=d;pop(e,'-'+d,'#fff');
   if(e.hp<=0){e.dead=1;G.kills++;if(e.type==='slime'&&!e.mini)for(const o of[-6,6]){const hp=Math.max(3,Math.round(e.hpMax*.35));G.en.push({...e,mini:1,dead:0,x:e.x+o,vy:-3,vx:o>0?.6:-.6,hp,hpMax:hp,dotT:0,frz:0,slw:0,t:0})}burst(e.x+e.w/2,e.y+e.h/2,e.col,e.boss?50:18,e.boss?3:2);G.shake=Math.max(G.shake,e.boss?9:3);sfx('kill');gainXP(Math.round((e.boss?30:4)*G.sc));dropMats(e);const ik=Object.keys(ITEMS),n=e.boss?2:Math.random()<.25?1:0;
     for(let i=0;i<n;i++){const it=ik[Math.floor(Math.random()*(e.boss?4:3))];S.inv[it]=(S.inv[it]||0)+1;sfx('pick');say('Found: '+it,1)}}}
-const TECH=[['Weapon Infusion',1,'Automatic melee swing charged with your element when enemies are close'],['Overcharge',1,'Hold R / K while casting: 2× power, 2× cost'],
-  ['Meditation',1,'Stand still for 1s to regen mana 3× faster'],['Physical Enhancement',2,'Hold C: faster, higher jumps, 2× stomps — drains 10 mana/s'],
-  ['Mana Armor',3,'Z toggles: hits drain mana before HP (2 mana/s upkeep)'],['Mana Sense',4,'See enemy traits and exact HP'],
-  ['Mana Overflow',5,'Below 20% HP: spells cost HP instead of mana and hit 50% harder'],['Mana Field',7,'G: 6s aura — spells cost 30% less and home in (30 MP, 20s cooldown)'],
-  ['Double Jump',2,'Press jump again in mid-air'],['Dash',3,'Shift: quick dash forward, briefly untouchable (8 MP, 1s cooldown)'],
-  ['Hover',6,'Hold jump while falling to glide down (4 mana/s)'],['Flight',10,'V toggles free flight: jump to rise, ↓/S to sink (12 mana/s)']];
+const TECH=[['Weapon Infusion',1,'Automatic melee swing when enemies are close'],['Overcharge',1,'Hold R while casting: twice the power for twice the mana'],['Dash',1,'Shift: quick dash, untouchable for a moment (6 mana)'],
+  ['Meditation',1,'Stand still for 1 second: mana returns 3× faster'],['Physical Enhancement',2,'Run for 2 seconds without casting: +15% speed'],['Double Jump',2,'Press Space again in mid-air'],
+  ['Mana Armor',3,'A passive you pick in Builds: half of each hit costs mana instead of health'],['Mana Sense',4,'See the name, health and trait of the enemy you are aiming at'],['Mana Overflow',5,'Below 20% health: spells hit 50% harder and cost health when you run out of mana'],
+  ['Hover',6,'Hold Space while falling to glide (4 mana per second)'],['Mana Field',7,'B: a 6-second circle where your spells cost 30% less and enemies are slowed (30 mana, 20s wait)'],['Flight',10,'H: fly. Hold Space to rise, let go to sink (12 mana per second)']];
 TECH.sort((a,b)=>a[1]-b[1]);
 const has=n=>!!S&&S.lv>=TECH.find(t=>t[0]===n)[1];
 const overflow=()=>has('Mana Overflow')&&G.hp<S.hpMax*.2;
@@ -618,7 +615,7 @@ const OBJ_TXT={reach:'reach the flag',pages:'find 3 lost grimoire pages, then re
 function story(){S.story=S.story||{r:0,s:0,shards:0};return S.story}
 function stageObj(st){return st.r>=5||st.s===3?'boss':['reach','pages','slay'][(st.s+st.r)%3]}
 function stageName(st){return st.r>=5?'The Hollow Citadel':REG[st.r].n+' '+['I','II','III','— Guardian'][st.s]}
-function storyLine(){const st=story();return st.done?'Story complete ✔':st.r>=5?'Objective: storm the Hollow Citadel':'Objective: '+stageName(st)+' · Shards '+st.shards+'/5'}
+function storyLine(){if(document.body.classList.contains('embed'))return S.veyl?'Archmage Veyl is defeated ✔':(S.shards3||0)>=4?'Defeat Archmage Veyl at the Hollow Citadel':'Seal Shards recovered from the crypts: '+(S.shards3||0)+'/4';const st=story();return st.done?'Story complete ✔':st.r>=5?'Objective: storm the Hollow Citadel':'Objective: '+stageName(st)+' · Shards '+st.shards+'/5'}
 function objDone(){if(!G.obj||G.obj==='reach'||G.obj==='boss')return true;if(G.obj==='pages'||G.obj==='chests')return G.pages.every(q=>q.got);return G.kills>=G.killGoal}
 function objLeft(){if(G.obj==='pages'||G.obj==='chests')return (G.obj==='chests'?'Open the treasure chests: ':'Find the lost pages: ')+G.pages.filter(q=>q.got).length+'/3';if(G.obj==='slay')return 'Defeat enemies: '+Math.min(G.kills,G.killGoal)+'/'+G.killGoal;return 'Defeat the guardian!'}
 function startStory(){const st=story();startFight({w:st.r>=5?25:st.r*5+[1,2,4,5][st.s],story:{r:st.r,s:st.s},obj:stageObj(st),final:st.r>=5})}
@@ -647,13 +644,13 @@ const tup=n=>!!(S&&S.tup&&S.tup[n]);
 const SPELL_UP=[
   {id:'pow',name:'Power',ranks:3,desc:'+15% power per rank',cost:[{'Verdant Seed':4},{'Ember Shard':4},{'Frost Core':4,'Seal Fragment':1}],apply:s=>{s.power=Math.round(s.power*1.15)}},
   {id:'eff',name:'Efficiency',ranks:2,desc:'-15% mana cost and -20% cooldown per rank',cost:[{'Verdant Seed':3,'Ember Shard':2},{'Spirit Dust':4}],apply:s=>{s.cost=Math.max(1,Math.round(s.cost*.85));s.cd=Math.max(0,+(s.cd*.8).toFixed(1))}},
-  {id:'evo',name:'Evolution',ranks:1,req:s=>((s.up||{}).pow||0)>=2||((s.up||{}).eff||0)>=2,desc:'Attacks fire 3 shots, curses also slow, heals and shields +50%',cost:[{'Sky Feather':3,'Seal Fragment':1}],
+  {id:'evo',name:'Evolution',ranks:1,req:s=>((s.up||{}).pow||0)>=2||((s.up||{}).eff||0)>=2,desc:'Attacks fire 3 shots (beams, waves, orbs and traps get +40% power), curses also slow, heals and shields +50%',cost:[{'Sky Feather':3,'Seal Fragment':1}],
    apply:s=>{s.name='Greater '+s.name;if(s.kind==='dmg')s.fx=[...new Set([...(s.fx||[]),'multi'])];else if(s.kind==='dot')s.fx=[...new Set([...(s.fx||[]),'slow'])];else s.power=Math.round(s.power*1.5)}}];
-const TECH_UP=[{n:'Arc Slash',req:'Weapon Infusion',desc:'bigger melee arc, +50% melee damage',cost:{'Verdant Seed':4,'Frost Core':2}},
+const TECH_UP=[{n:'Arc Slash',req:'Weapon Infusion',desc:'melee hits every enemy around you, further away, +50% damage',cost:{'Verdant Seed':4,'Frost Core':2}},
   {n:'Triple Jump',req:'Double Jump',desc:'one more jump in mid-air',cost:{'Sky Feather':3}},
   {n:'Phase Dash',req:'Dash',desc:'dashing through enemies damages them',cost:{'Ember Shard':3,'Sky Feather':2}},
-  {n:'Mana Skin',req:'Mana Armor',desc:'Mana Armor upkeep is halved',cost:{'Spirit Dust':3}},
-  {n:'Grand Field',req:'Mana Field',desc:'Mana Field lasts 10s',cost:{'Seal Fragment':2}}];
+  {n:'Mana Skin',req:'Mana Armor',desc:'Mana Armor costs half as much mana',cost:{'Spirit Dust':3}},
+  {n:'Grand Field',req:'Mana Field',desc:'Mana Field lasts 10 seconds',cost:{'Seal Fragment':2}}];
 const canPay=c=>Object.entries(c).every(([k,v])=>(S.mats[k]||0)>=v),pay=c=>Object.entries(c).forEach(([k,v])=>S.mats[k]-=v);
 const costTxt=c=>Object.entries(c).map(([k,v])=>v+' '+k+' ('+(S.mats[k]||0)+')').join(', ');
 function screenTree(){S.mats=S.mats||{};S.tup=S.tup||{};
@@ -743,10 +740,10 @@ function pactSuper(){if(!G||G.mode!=='fight'||busy()||!S.pact)return;const p=G.p
     G.en.filter(e=>!e.dead&&Math.abs(e.x-p.x)<180).forEach(e=>{burst(e.x+4,e.y+4,elc(),14,2);hurt(e,d,true)});G.shake=9;G.flash=20;G.flashC='rgba(255,255,255,';say('SPIRIT BURST!');sfx('combo')}
   else{if(G.frenzy>0)return;if(G.meter<40)return say('Darkness gathering: '+Math.floor(G.meter)+'% (need 40%)');const d=Math.round((20+S.lv*4)*(1+S.lv*.06)*G.meter/50);G.meter=0;
     G.en.filter(e=>!e.dead&&Math.abs(e.x-p.x)<70&&Math.abs(e.y-p.y)<60).forEach(e=>hurt(e,d,true));burst(p.x+4,p.y+6,'#a040ff',40,3);G.shake=8;G.flash=14;G.flashC='rgba(120,0,160,';say('DARK UNLEASHED!');sfx('boss')}}
-function pactHtml(){if(!S)return '';if(!(S.lv>=12||story().shards>=2))return '<p class="mute">At level 12 (or with 2 Seal Shards) the shrine offers a pact.</p>';const cur=S.pact;
+function pactHtml(){if(!S)return '';if(!(S.lv>=12||(S.shards3||0)>=2))return '<p class="mute">At level 12 (or with 2 Seal Shards) the shrine offers a pact.</p>';const cur=S.pact;
   return `<div class="card"><b>Pacts</b>${cur?' · current: <b>'+(cur==='spirit'?'Spirit Pact':'Dark Pact')+'</b>':''}<p class="mute">Choose one.${cur?' Switching costs 3 Seal Fragments.':''}</p>
-  <p><b>Spirit Pact</b>: a spirit of your element floats beside you and fires at enemies. +10% spell power. Its meter fills as you deal damage; at 100% press <b>T</b> for Spirit Burst, which hits every enemy on screen.</p>
-  <p><b>Dark Pact</b>: +30% spell damage, but a dark meter fills as you fight. From 40% press <b>T</b> to unleash a dark explosion around you. If it reaches 100%, the darkness takes over for 3 seconds: you charge at enemies with double melee damage, but take 50% more damage.</p>
+  <p><b>Spirit Pact</b>: a spirit of your element floats beside you and fires at enemies. +10% spell power. Its meter fills as your attacks hit; at 100% press <b>T</b> for Spirit Burst, which strikes every enemy around you.</p>
+  <p><b>Dark Pact</b>: +30% spell damage, but a dark meter fills as you fight. From 40% press <b>T</b> to unleash a dark explosion around you. If it reaches 100%, the darkness takes over for 3 seconds: +40% speed and double melee damage, but you take 50% more damage and lose the meter.</p>
   <button ${cur==='spirit'?'disabled':''} onclick="takePact('spirit')">Spirit Pact</button><button ${cur==='dark'?'disabled':''} onclick="takePact('dark')">Dark Pact</button><p id="perr" style="color:var(--bad)"></p></div>`}
 function takePact(k){if(S.pact){S.mats=S.mats||{};if((S.mats[SEAL]||0)<3){const e=$('perr');if(e)e.textContent='Switching pacts costs 3 Seal Fragments.';return}S.mats[SEAL]-=3}S.pact=k;sfx('boss');save();screenStart()}
 
