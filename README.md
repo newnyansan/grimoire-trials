@@ -52,3 +52,10 @@ A 3D open-world magic game that runs in the browser.
 - Meadow Stag (jumps higher), Ember Boar (tramples enemies), Frost Wolf (fastest), Sky Griffin (hold Space to fly) and Spirit Fox (restores health and mana).
 - Your party rides along on horses. Casting a spell or taking a hit gets you off. Train mounts for more speed in the C menu.
 - Tab swaps between your two builds, and each build's passive works.
+
+## Weather and night
+- Each region has its own weather: rain, ash storms, blizzards, thunderstorms and spirit mist. Each one changes the fight.
+- Nights are darker and more dangerous, with shadow wolves, wraiths and the Pale Warden at midnight. Gold and XP are 50% higher. Sleep in any settlement to skip to morning.
+
+## Fuse and delete spells
+- At the Grimoire Lectern, delete spells you don't use or fuse two into one. The game suggests good pairs from the spells you own.
