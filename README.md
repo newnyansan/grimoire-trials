@@ -69,3 +69,4 @@ A 3D open-world magic game that runs in the browser.
 - Town sieges: armies march on your towns in three waves, with Ram Beasts, Stonehurlers and a Warlord. Town level, defense rank, towers and defenders decide how long the walls hold. Press Y to rush there, or sound the war horn at a town campfire to start one.
 - Region elites: the Bramblelord, Cinder Scorpion, Glacier Mammoth, Tempest Griffin and Mire Hydra roam the map (diamonds on the map, N). Each has its own attacks and a trophy that makes you permanently stronger, up to 5 times.
 - Spell mastery: spells level up as you use them (+2% power each). At mastery 3, 6 and 10 you pick a new effect, such as Seeker, Executioner or Cataclysm. Press K.
+- New Game+: after beating Archmage Veyl, step through the World Gate at the Hollow Citadel (or press J) to start a stronger world with your mage. Cursed enemies, Eternal items, new attacks for Veyl and a lasting legacy bonus each time.
