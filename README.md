@@ -21,3 +21,9 @@ A 3D open-world magic game that runs in the browser.
 - Themed waves, new enemies, boons, world events, day and night, wildlife, sound (M to mute).
 - Q and E are strong spells that use mana; left and right click are free quick spells (65% power).
 - Spells have elemental shapes, trails, impacts and magic circles. Trees and roofs in front of the camera turn see-through.
+
+## Bigger world and party update
+- The map is about 2.8 times larger, with treasure chests, power stones and a full map on N. You travel faster when no enemies are near.
+- Staffs come in five rarities with perks and can be upgraded (C).
+- Up to 3 companions can stay with you and level up (G to keep someone you rescued).
+- Settlements can recruit and train soldiers, mages and healers.
