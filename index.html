@@ -253,7 +253,7 @@ function castSlot(i){const s=SP[i];if(!s||P.dead||$('start')||CD[i]>0)return;if(
   sfx('cast');const crit=Math.random()<(perk('crit')?.15:0)+gs('crit');if(crit)num(new THREE.Vector3(P.x,P.y+4,P.z),'CRITICAL!','#ffd700');const pw=Math.round(s.power*stfPow(staff())*(crit?2:1)*(buffOn('might')?1.3:1)*relMight()*(1+gs('dmg'))*(pas('Arcane Focus')?1.15:1)*(free?FREE:1)*(1+.2*bn('pow'))*(wind()?1.5:1)*(oc?2:1)*(ovf?1.5:1)*(1+.03*rankIdx())),col=spellCol(s),fx=s.fx||[],from=new THREE.Vector3(P.x,P.y+1.9,P.z);if(oc)banner('Overcharge!');const fam=FAM[s.el||EL]||'arcane';
   if(s.kind==='heal'){if(fx.includes('guard')){const q=Math.round(pw*.7);P.sh+=q;num(new THREE.Vector3(P.x,P.y+4.2,P.z),'+'+q+' shield','#9ad7ff')}if(fx.includes('freeze'))coldBurst(fx);P.hp=Math.min(P.hpMax,P.hp+pw);castFx(s,from,null,'#5fe08a','leaf',oc);riseFx('#5fe08a',46);num(new THREE.Vector3(P.x,P.y+3.4,P.z),'+'+pw,'#7dff9a')}
   else if(s.kind==='shield'){if(fx.includes('freeze'))coldBurst(fx);P.sh+=pw;castFx(s,from,null,'#5ab0ff','ice',oc);riseFx('#5ab0ff',34);num(new THREE.Vector3(P.x,P.y+3.4,P.z),'+'+pw+' shield','#9ad7ff')}
-  else if(s.kind==='summon'){if(familiars.length>=2)killFam(familiars[0]);const m=new THREE.Mesh(new THREE.IcosahedronGeometry(.4,0),mat(col,{emissive:col,emissiveIntensity:1}));scene.add(m);familiars.push({m,l:fx.includes('linger')?18:12,cd:.5,dmg:pw,col,fx:fx.filter(x=>x!=='echo'&&x!=='multi'),dotMul:s.dotMul})}
+  else if(s.kind==='summon'){castFx(s,from,null,col,fam,oc);callBeast(s,pw,col,fam,fx)}
   else if(s.kind==='seal'){const t=target(from);if(t){t.frz=t.champ?1:3;t.sealT=t.frz;burst(new THREE.Vector3(t.x,t.y+t.cy,t.z),'#e0c0ff',20,6);num(new THREE.Vector3(t.x,t.y+t.cy*2+1.5,t.z),'SEALED','#e0c0ff')}}
   else{const dot=s.kind==='dot',d=aimDir(from),spd=fx.includes('fast')?60:40,r=(oc?.7:.5)+(fx.includes('big')?.35:0),info={dmg:pw,dot,fx,col,dotMul:s.dotMul,fam};castFx(s,from,d,col,fam,oc);
     if(s.shape==='beam'){const end=from.clone().addScaledVector(d,45);for(const e of [...enemies]){const ep=new THREE.Vector3(e.x,e.y+e.cy,e.z),t=ep.clone().sub(from).dot(d);if(t<0||t>45)continue;
@@ -443,7 +443,7 @@ function tilt(o,x,z,r,up){r=Math.max(1,r);o.quaternion.setFromUnitVectors(up,new
 // lays a flat shape (already turned to face up) onto the hills
 function drape(g,x,z){const p=g.attributes.position,y0=H(x,z);for(let i=0;i<p.count;i++)p.setY(i,H(x+p.getX(i),z+p.getZ(i))-y0);return g}
 function ring(x,z,r,col){const m=new THREE.Mesh(new THREE.RingGeometry(.5,1,40),new THREE.MeshBasicMaterial({color:col,transparent:true,side:THREE.DoubleSide}));tilt(m,x,z,r*.6,ZUP);m.position.set(x,H(x,z)+.4,z);scene.add(m);rings.push({m,r,l:.35})}
-function killFam(f){scene.remove(f.m);familiars.splice(familiars.indexOf(f),1)}
+function killFam(f){const i=familiars.indexOf(f);if(i<0)return;familiars.splice(i,1);poof(f.x,f.z,f.col);free(f.m)}
 const AN=420,apos=new Float32Array(AN*3),avel=[];const ageo=new THREE.BufferGeometry();ageo.setAttribute('position',new THREE.BufferAttribute(apos,3));
 const amat=new THREE.PointsMaterial({color:'#fff2a0',size:.28,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false});scene.add(new THREE.Points(ageo,amat));
 const AMB=[{c:'#fff2a0',vy:[.05,.3],h:[.5,6]},{c:'#ff7a30',vy:[1.5,4],h:[0,14]},{c:'#ffffff',vy:[-3.5,-1.5],h:[0,18]},{c:'#e0e0f0',vy:[-.1,.2],h:[0,10]},{c:'#b0ff70',vy:[.05,.3],h:[.5,5]}];
@@ -542,7 +542,7 @@ function castFx(s,from,d,col,fam,oc){const k=oc?1.5:1;rune(P.x,H(P.x,P.z)+.3,P.z
 function riseFx(col,n){for(let i=0;i<n;i++){const a=i*.7,r=1.3;puff(P.x+Math.cos(a)*r,P.y+i/n*.6,P.z+Math.sin(a)*r,-Math.sin(a)*2.4,2+i/n*4,Math.cos(a)*2.4,i%4?col:'#ffffff',.55,.9)}}
 function fxTick(dt){for(const r of [...runes]){r.l-=dt;const k=1-r.l/r.t;r.m.rotation.z+=dt*4;r.h.scale.setScalar(r.r*(.35+.65*Math.min(1,k*3)));r.m.material.opacity=Math.min(1,r.l/r.t*1.8);if(r.l<=0){scene.remove(r.h);r.m.material.dispose();runes.splice(runes.indexOf(r),1)}}
   for(const o of orbs){o.m.rotation.y+=dt*6;if(Math.random()<dt*40)puff(o.m.position.x,o.m.position.y,o.m.position.z,0,.5,0,o.info.col,.7,.45)}for(const t of traps){t.m.rotation.y+=dt*1.5;if(Math.random()<dt*9){const a=Math.random()*6.283;puff(t.x+Math.cos(a)*1.4,t.m.position.y,t.z+Math.sin(a)*1.4,0,2,0,t.info.col,.35,.7)}}
-  for(const f of familiars)if(Math.random()<dt*20)puff(f.m.position.x,f.m.position.y,f.m.position.z,0,-.6,0,f.col,.45,.5);
+  for(const f of familiars)if(Math.random()<dt*26){const q=Math.random()*2.6-1.5,p=f.m.g.position;puff(p.x+Math.sin(f.face)*q+(Math.random()-.5)*.6,p.y+.8+Math.random(),p.z+Math.cos(f.face)*q+(Math.random()-.5)*.6,0,1.6,0,Math.random()<.3?ALT[f.fam]||'#ffffff':f.col,.5,.6)}
   for(const e of enemies){if(!e.g.visible)continue;const x=e.x+(Math.random()-.5)*e.r*1.6,z=e.z+(Math.random()-.5)*e.r*1.6,y=e.y+Math.random()*e.cy*2;if(e.dotT>0&&Math.random()<dt*14)puff(x,y,z,0,2,0,e.dotC||'#a6e22e',.5,.5);if((e.slw>0||(e.frz>0&&e.iced))&&Math.random()<dt*10)puff(x,y,z,0,-.5,0,'#bfeaff',.4,.6)}
   gpTick(dt)}
 
@@ -591,8 +591,8 @@ function themeTick(dt,zone){if(theme==='storm'&&!zone&&!P.dead&&enemies.length&&
 // companions: soldiers, mages and healers you rescue fight beside you on the way home
 const AK={sol:{n:'Soldier',col:'#c8a878',m:'knight'},mages:{n:'Mage',col:'#8fd0ff',m:'mage'},heals:{n:'Healer',col:'#9affb0',m:'mage'}};
 const allyPow=()=>(1+gs('ally'))*drinkMul()*(1+.3*bn('ally'))*Math.sqrt(mult);
-function allyNear(e,zone){let b=null,bd=14;for(const s of strand){if(!s.active||s.down>0)continue;const d=Math.hypot(s.x-e.x,s.z-e.z);if(s.tauntT>0&&d<14)return s;if(d<bd){bd=d;b=s}}if(!b)return null;return zone||P.dead||bd<Math.hypot(P.x-e.x,P.z-e.z)*.9?b:null}
-function hitAlly(s,d){if(s.down>0)return;d=Math.max(1,Math.round(d*(s.tauntT>0?.25:.5)));s.hp-=d;num(new THREE.Vector3(s.x,H(s.x,s.z)+3.2,s.z),'-'+d,'#ffb0a0');if(s.hp<=0){s.down=8;say(s,'I need a moment...')}else if(s.R&&s.R.lock<=0)oneShot(s.R,'Hit_A',.25)}
+function allyNear(e,zone){let b=null,bd=14;for(const s of familiars.length?[...strand,...familiars]:strand){if(!s.active||s.down>0)continue;const d=Math.hypot(s.x-e.x,s.z-e.z);if(s.tauntT>0&&d<14)return s;if(d<bd){bd=d;b=s}}if(!b)return null;return zone||P.dead||bd<Math.hypot(P.x-e.x,P.z-e.z)*.9?b:null}
+function hitAlly(s,d){if(s.down>0)return;d=Math.max(1,Math.round(d*(s.tauntT>0?.25:.5)));s.hp-=d;num(new THREE.Vector3(s.x,H(s.x,s.z)+3.2,s.z),'-'+d,'#ffb0a0');if(s.pet){if(s.hp<=0)killFam(s);return}if(s.hp<=0){s.down=8;say(s,'I need a moment...')}else if(s.R&&s.R.lock<=0)oneShot(s.R,'Hit_A',.25)}
 function allyFight(s,dt){const ax=s.ev?s.ev.x:P.x,az=s.ev?s.ev.z:P.z;s.at=(s.at||0)-dt;
   if(s.kind==='heals'&&!s.ev&&(s.ht=(s.ht||0)-dt)<=0&&!P.dead&&P.hp<P.hpMax&&Math.hypot(P.x-s.x,P.z-s.z)<14){s.ht=3;const h=Math.round(P.hpMax*.05*Math.sqrt(s.pw||1));P.hp=Math.min(P.hpMax,P.hp+h);num(new THREE.Vector3(P.x,P.y+3.4,P.z),'+'+h,'#7dff9a');beamFx(new THREE.Vector3(s.x,H(s.x,s.z)+2,s.z),new THREE.Vector3(P.x,P.y+1.5,P.z),'#7dff9a');if(s.R)oneShot(s.R,'Spellcast_Shoot',.5)}
   const rg=s.kind==='sol'?15:24;let t=null,bd=rg;for(const e of enemies){if(Math.hypot(e.x-ax,e.z-az)>rg+5)continue;const d=Math.hypot(e.x-s.x,e.z-s.z);if(d<bd){bd=d;t=e}}if(!t)return null;
@@ -1032,6 +1032,33 @@ function nightTick(dt,zone){const was=nightOn;if(!nightOn&&dayl<.2)nightOn=true;
 const skyText=()=>(nightOn?' · <b style="color:#b8a0ff">Night: +50% gold and XP</b>':'')+(wi>.5?' · <b style="color:#9ad7ff">'+WX[wk].n+': '+WX[wk].d+'</b>':'');
 window.__town.sleep=()=>{closePanel();const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:#05040a;opacity:0;transition:opacity .6s;z-index:30;pointer-events:none';document.body.appendChild(o);requestAnimationFrame(()=>o.style.opacity=1);setTimeout(()=>{tod=.03;nk=0;P.hp=P.hpMax;P.mp=P.mpMax;for(const e of[...enemies])if(e.T.night)vanish(e);o.style.opacity=0;setTimeout(()=>o.remove(),700)},750)};
 
+// ---------- spirit beasts: the creatures that Summon spells call ----------
+const BEAST={fire:['wolf','boar'],ice:['wolf','stag'],water:['stag','fox'],bolt:['griffin','wolf'],leaf:['stag','boar'],wind:['griffin','fox'],rock:['boar','stag'],dark:['wolf','griffin'],star:['fox','griffin'],arcane:['fox','wolf']},BN={wolf:'Wolf',boar:'Boar',stag:'Stag',griffin:'Griffin',fox:'Fox'},BSC=1;
+function makeBeast(k,col){const m=makeMount(k),C=new THREE.Color(col),seen=new Set();m.mats=[];m.g.traverse(o=>{if(!o.isMesh)return;const a=o.geometry.attributes.color,t=o.material;
+    if(a&&t.vertexColors)for(let i=0;i<a.count;i++){const l=.1+1.05*(a.getX(i)*.3+a.getY(i)*.59+a.getZ(i)*.11);a.setXYZ(i,l,l,l)}
+    if(seen.has(t))return;seen.add(t);m.mats.push(t);if(t.vertexColors)t.color.copy(C).lerp(WHT,.05);else{const l=t.color.r*.3+t.color.g*.59+t.color.b*.11;t.color.copy(C).multiplyScalar(.1+l*.9)}
+    if(t.emissiveIntensity>=1&&t.emissive.getHex()){t.emissive.copy(C).lerp(WHT,.5)}else{t.emissive.copy(C);t.emissiveIntensity=.1}t.transparent=true;t.opacity=.93});return m}
+const WHT=new THREE.Color('#ffffff');
+function callBeast(s,pw,col,fam,fx){if(familiars.length>=2)killFam(familiars[0]);const K=BEAST[fam]||BEAST.arcane,k=familiars.some(f=>f.k===K[0])?K[1]:K[0],m=makeBeast(k,col),sd=familiars.length&&familiars[0].sd>0?-1:1,a=P.face+sd*.7,f={m,k,sd,x:P.x+Math.sin(a)*3.4,z:P.z+Math.cos(a)*3.4,y:0,face:P.face,l:fx.includes('linger')?30:20,cd:.6,lc:1.2,think:0,born:0,lun:0,up:0,spd:0,air:null,col,fam,pet:true,active:true,down:0,tauntT:0,hp:Math.round(P.hpMax*.8),
+    info:{dmg:pw,fx:fx.filter(x=>x!=='echo'&&x!=='multi'),dot:false,dotMul:s.dotMul,fam,col}};collide(f,.8);f.y=H(f.x,f.z);scene.add(m.g);familiars.push(f);
+  rune(f.x,f.y+.25,f.z,3.4,col,.9);ring(f.x,f.z,5,col);for(let i=0;i<34;i++){const a=i*.6;puff(f.x+Math.cos(a)*1.7,f.y+i*.03,f.z+Math.sin(a)*1.7,-Math.sin(a)*2.5,3+i*.14,Math.cos(a)*2.5,i%3?col:ALT[fam]||'#ffffff',.6,.8)}
+  num(new THREE.Vector3(f.x,f.y+4,f.z),(s.el||EL||'Spirit')+' '+BN[k],col)}
+function beastTick(f,dt,zone){f.l-=dt;f.cd-=dt;f.lc-=dt;f.think-=dt;f.born=Math.min(1,f.born+dt*2.4);f.lun=Math.max(0,f.lun-dt*4);
+  let dp=Math.hypot(P.x-f.x,P.z-f.z);if(dp>50){f.x=P.x-Math.sin(P.face)*3;f.z=P.z-Math.cos(P.face)*3;f.air=null;f.t=null;poof(f.x,f.z,f.col);dp=3}
+  if(f.t&&(f.t.gone||f.t.hp<=0||!enemies.includes(f.t)))f.t=null;if(zone)f.t=null;else if(f.think<=0){f.think=.35;let b=null,bd=1e9;for(const e of enemies){if(e.gone||e.hp<=0||Math.hypot(e.x-P.x,e.z-P.z)>34)continue;const d=Math.hypot(e.x-f.x,e.z-f.z)+(familiars.some(o=>o!==f&&o.t===e)?9:0)-(e===f.t?3:0);if(d<bd){bd=d;b=e}}f.t=b}
+  const fly=f.k==='griffin',e=f.t;let want=f.face,sp=0;
+  if(f.air){const A=f.air;A.t=Math.min(1,A.t+dt/.5);if(e){A.tx=e.x;A.tz=e.z}const dx=A.tx-A.x,dz=A.tz-A.z,d=Math.hypot(dx,dz)||1,q=Math.max(0,d-A.r)/d;f.x=A.x+dx*q*A.t;f.z=A.z+dz*q*A.t;want=Math.atan2(dx,dz);f.up=Math.sin(A.t*Math.PI)*2.6;
+    if(A.t>=1){f.air=null;f.cd=.5;const gy=H(A.tx,A.tz);impact(f.x,f.y+1,f.z,f.fam,f.col,1.5);ring(A.tx,A.tz,5,f.col);for(const x of [...enemies])if(!x.gone&&Math.hypot(x.x-A.tx,x.z-A.tz)<4.5+x.r)applyHit(x,x===e?f.info:{...f.info,dmg:Math.round(f.info.dmg*.6)});if(Math.hypot(P.x-f.x,P.z-f.z)<22)shake=Math.max(shake,.15)}}
+  else if(e){const dx=e.x-f.x,dz=e.z-f.z,d=Math.hypot(dx,dz)||1,reach=e.r+2.1;want=Math.atan2(dx,dz);
+    if(d>reach+2.5&&d<13&&f.lc<=0&&f.born>=1){f.lc=4;f.air={x:f.x,z:f.z,tx:e.x,tz:e.z,r:e.r+1.3,t:0}}
+    else if(d>reach){sp=17;f.x+=dx/d*Math.min(sp*dt,d-reach+.1);f.z+=dz/d*Math.min(sp*dt,d-reach+.1)}
+    else if(f.cd<=0&&f.born>=1){f.cd=.7;f.lun=1;f.lift=Math.min(3.5,Math.max(0,(e.y||0)-f.y-.6));const p=new THREE.Vector3(e.x-dx/d*e.r*.7,e.y+e.cy,e.z-dz/d*e.r*.7);for(const s of[-1,0,1])for(let i=0;i<6;i++)puff(p.x+dz/d*(s*.4+i*.12-.3),p.y+.8-i*.3,p.z-dx/d*(s*.4+i*.12-.3),0,-3,0,i%2?f.col:'#ffffff',.5,.22);applyHit(e,f.info)}
+    if(!f.air&&d<e.r+.9){const q=Math.min(e.r+.9-d,dt*12);if(d<.2){f.x-=Math.sin(f.face)*q;f.z-=Math.cos(f.face)*q}else{f.x-=dx/d*q;f.z-=dz/d*q}}f.up=Math.max(0,f.up-dt*8)}
+  else{const a=P.face+f.sd*1.35,hx=P.x+Math.sin(a)*3.6,hz=P.z+Math.cos(a)*3.6,dx=hx-f.x,dz=hz-f.z,d=Math.hypot(dx,dz);if(d>(f.spd>1?.4:2)){sp=Math.min(36,Math.max(3,d*2.6));const q=Math.min(d,sp*dt)/d;f.x+=dx*q;f.z+=dz*q;want=Math.atan2(dx,dz)}else want=P.face;f.up=Math.max(0,f.up-dt*8)}
+  if(!f.air)collide(f,.8);f.spd+=(sp-f.spd)*Math.min(1,dt*9);let df=want-f.face;df=Math.atan2(Math.sin(df),Math.cos(df));f.face+=df*Math.min(1,dt*11);
+  const gy=H(f.x,f.z),hv=fly?1.3:0;f.y+=(gy-f.y)*Math.min(1,dt*14);if(f.y<gy)f.y=gy;const g=f.m.g,L=Math.sin(f.lun*Math.PI);g.position.set(f.x+Math.sin(f.face)*L*1.1,f.y+f.up+hv+L*(f.lift||0),f.z+Math.cos(f.face)*L*1.1);
+  const sl=(H(f.x+Math.sin(f.face),f.z+Math.cos(f.face))-H(f.x-Math.sin(f.face),f.z-Math.cos(f.face)))/2;g.rotation.set(f.air?.5-f.air.t:-Math.atan(sl)*.8-L*.25,f.face,0);g.scale.setScalar(BSC*(.15+.85*f.born)*(f.l<.6?Math.max(.05,f.l/.6):1));
+  animMount(f.m,dt,f.spd,!!f.air||fly);f.m.hd.rotation.x+=L*.5;if(f.l<3){const o=.5+.43*Math.sin(f.l*9);for(const t of f.m.mats)t.opacity=o}if(f.l<=0)killFam(f)}
 // ---------- maps: a close minimap around you, and the full map on N ----------
 const miniC=$('mini').getContext('2d'),bigC=$('big').getContext('2d'),BGN=250,mapBg=document.createElement('canvas');mapBg.width=mapBg.height=BGN;let bigOn=false;
 function paintBg(){const g=mapBg.getContext('2d'),q=SIZE/BGN*2,hid={};ZONES.forEach(z=>{if(z.rev===false)hid[biome(z.x,z.z)]=1});for(let i=0;i<BGN/2;i++)for(let j=0;j<BGN/2;j++){const x=(i+.5)*q-HALF,z=(j+.5)*q-HALF,b=biome(x,z);g.fillStyle=BIO[b].c[Math.abs(Math.sin(i*12.9898+j*78.233)*43758.5)%1<.16?1:0];g.fillRect(i*2,j*2,2,2);if(hid[b]){g.fillStyle='rgba(0,0,0,.66)';g.fillRect(i*2,j*2,2,2)}}}
@@ -1081,8 +1108,7 @@ function update(dt){const started=!$('start'),now=performance.now();let moving=f
   for(const d of [...dying]){d.t-=dt;d.e.R.mixer.update(dt);if(d.t<=0){free(d.e);dying.splice(dying.indexOf(d),1)}}
   towersTick(dt);if(started){fragTick(dt);strandTick(dt);cryptTick(dt);raidTick(dt);citTick()}
   meleeT-=dt;if(meleeT<=0&&!P.dead&&started&&!zone&&!ride){const e=enemies.find(e=>Math.hypot(e.x-P.x,e.z-P.z)<e.r+2.8&&!e.T.fly);if(e){meleeT=.45;P.face=Math.atan2(e.x-P.x,e.z-P.z);P.castT=.25;if(PM)oneShot(PM,'1H_Melee_Attack_Chop',.35);hurt(e,(6+S.lv*2)*stfPow(staff())*(buffOn('might')?1.3:1)*relMight()*(1+gs('mel'))*(1+.03*rankIdx())*(1+.5*bn('melee'))*(wind()?1.5:1));ring(P.x,P.z,3.2,ECOL)}}
-  for(const f of [...familiars]){f.l-=dt;f.cd-=dt;const a=now/500+familiars.indexOf(f)*3;f.m.position.set(P.x+Math.cos(a)*1.6,P.y+3+Math.sin(now/300)*.3,P.z+Math.sin(a)*1.6);
-    if(f.cd<=0&&!zone){const t=target(f.m.position);if(t&&Math.hypot(t.x-P.x,t.z-P.z)<40){f.cd=.7;shoot(f.m.position.clone(),new THREE.Vector3(t.x-f.m.position.x,t.y+t.cy-f.m.position.y,t.z-f.m.position.z).normalize(),36,.25,f.col,false,{dmg:f.dmg,fx:f.fx||[],dot:false,dotMul:f.dotMul})}}if(f.l<=0)killFam(f)}
+  for(const f of [...familiars])beastTick(f,dt,zone);
   for(const o of [...orbs]){o.l-=dt;o.a+=dt*4;o.m.position.set(P.x+Math.cos(o.a)*3.2,P.y+1.6,P.z+Math.sin(o.a)*3.2);for(const e of zone?[]:enemies){if(Math.hypot(e.x-o.m.position.x,e.z-o.m.position.z)<e.r+.8&&!((o.hit.get(e)||0)>now)){o.hit.set(e,now+500);applyHit(e,o.info)}}
     if(o.l<=0){scene.remove(o.m);orbs.splice(orbs.indexOf(o),1)}}
   for(const t of [...traps]){t.l-=dt;const e=enemies.find(e=>Math.hypot(e.x-t.x,e.z-t.z)<e.r+1);if(e||t.l<=0){if(e){for(const x of [...enemies])if(Math.hypot(x.x-t.x,x.z-t.z)<6)applyHit(x,{...t.info,dmg:Math.round(t.info.dmg*1.3)});impact(t.x,t.m.position.y+1,t.z,t.info.fam,t.info.col,1.8);ring(t.x,t.z,6,t.info.col);shake=.3}
