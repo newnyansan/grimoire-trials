@@ -85,7 +85,7 @@ function screenStart(){
 }
 function screenQuiz(){
   const q=QUIZ[quizAns.length];
-  if(!q){const g=makeGrimoire(quizAns);S={g,lv:1,xp:0,hpMax:100,mpMax:60,wave:1,best:1,forgePts:0,inv:{}};save();return screenReveal()}
+  if(!q){const g=makeGrimoire(quizAns);S={g,lv:1,xp:0,hpMax:100,mpMax:60,wave:1,best:1,forgePts:0,inv:{},lvFix:1};save();return screenReveal()}
   app.innerHTML=`<h1>The Trial</h1><div class="card"><p class="mute">Question ${quizAns.length+1}/${QUIZ.length}</p><h2>${q[0]}</h2>
   ${q[1].map(a=>`<button onclick="quizAns.push('${a[1]}');screenQuiz()">${a[0]}</button>`).join('')}</div>`;
 }
@@ -124,7 +124,7 @@ function screenForge(){
   <div class="card"><b>Restriction Pact</b> (${S.restr||0}/3)<p class="mute">Permanently give up 10% of your max HP for +8% power on every spell you own.</p><button ${(S.restr||0)>=3?'disabled':''} onclick="restrict()">Make the pact</button></div>`;prev();
 }
 function forgeSpell(){return shapeIt(buildSpell($('fk').value,+$('fp').value+($('fc').value==='Star Dust'?2:0),$('fd').value,$('fc').value,REDT[+(($('fr')||{}).value||0)].r),$('fsh').value)}
-function buildSpell(k,t,d,c,red){const m=S.g.mult,h=(c==='Ancient Rune'?.5:1)*(1-(red||0));
+function buildSpell(k,t,d,c,red){const m=S.g.mult*(1+.02*(S.lv-1)),h=(c==='Ancient Rune'?.5:1)*(1-(red||0));
   const s={name:'',kind:k,power:Math.round({dmg:12,heal:12,shield:12,dot:5,summon:6,seal:4,copy:11}[k]*t*0.75*m+8),cost:4+t*4,cd:1,recoil:0,cur:0};
   if(c==='Ember Core')s.power=Math.round(s.power*1.2);
   if(d==='recoil')s.recoil=Math.round(t*3.5*h);if(d==='cd')s.cd=1+Math.ceil((1+t/2)*h);
@@ -415,7 +415,7 @@ function leave(){if(!G)return;G.running=0;save();startTown();G.p.x=24*T}
 // ---------- GRANTED SPELLS / LOADOUT / SPELL SAGE ----------
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function grantSpell(){if(S.g.spells.length>=16||S.g.el==='Null')return;const kinds=S.lv>=10?['dmg','summon','dot','seal','shield','copy','heal']:['dmg','dot','shield','dmg','heal'],r=rng(S.g.seed+S.lv*31);
-  const gel=S.g.el2&&S.lv%4===0?S.g.el2:S.g.el,s=genSpell(r,gel,kinds[(S.lv/2|0)%kinds.length],S.g.mult*(1+S.lv*.08),1);s.cd=Math.max(1,s.cd);s.src='grant';s.el=gel;
+  const gel=S.g.el2&&S.lv%4===0?S.g.el2:S.g.el,s=genSpell(r,gel,kinds[(S.lv/2|0)%kinds.length],S.g.mult*1.1*Math.pow(1.06,S.lv-1),1);s.cd=Math.max(1,s.cd);s.src='grant';s.el=gel;
   s.fx=s.kind==='dmg'&&r()<.6?[pick(r,['pierce','slow','multi','drain','fast','big'])]:[];
   S.g.spells.push(s);fixLoad();autoEquip(S.g.spells.length-1);say('Your grimoire reveals: '+s.name+'!',1)}
 function fixLoad(){S.load=(S.load||[]).filter(i=>i<S.g.spells.length);if(!S.load.length)S.load=S.g.spells.map((_,i)=>i).slice(0,5)}
@@ -820,7 +820,7 @@ function rollFrag(b){const w=[50,28,14,6,2].map((v,k)=>v*(1+b*k*1.5)),tot=w.redu
   return{trait:PTRAITS[Math.floor(Math.random()*PTRAITS.length)].id,rar}}
 function gainFrag(q){S.pageP=S.pageP||{};const t=PTRAITS.find(x=>x.id===q.trait),b=pageRank(q.trait);S.pageP[q.trait]=(S.pageP[q.trait]||0)+q.rar+1;const a=pageRank(q.trait);
   pop(G.p,RAR[q.rar]+' '+t.n+' fragment',RAR_COL[q.rar]);sfx('pick');if(a>b)say((b?t.n+' page ranked up to '+RAR[a-1]:'New page bound: '+t.n+' ('+RAR[a-1]+')')+'!',1);save()}
-function craftPreview(sel){const ids=[sel.form,...sel.mods],sum=ids.reduce((a,id)=>a+pageRank(id),0),lvl=1+S.lv*.06,f=sel.form;
+function craftPreview(sel){const ids=[sel.form,...sel.mods],sum=ids.reduce((a,id)=>a+pageRank(id),0),lvl=Math.pow(1.06,S.lv-1),f=sel.form;
   const s={name:'',kind:f==='summon'?'summon':'dmg',power:Math.round(12*(S.g.mult||1)*lvl*(1+.1*sum)),cost:6+4*sel.mods.length+2*sum+({area:4,beam:3,orb:5,trap:2,summon:6,wave:3}[f]||0),
     cd:+(.4*sel.mods.length+({area:1,beam:1,orb:2,trap:2,summon:3,wave:.5}[f]||0)).toFixed(1),recoil:0,cur:0,src:'forge',fx:[]};
   if(['beam','wave','orb','trap'].includes(f))s.shape=f;if(f==='area')s.fx.push('area');for(const m of sel.mods)s.fx.push(m);
