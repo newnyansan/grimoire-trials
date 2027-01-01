@@ -27,3 +27,4 @@ A 3D open-world magic game that runs in the browser.
 - Staffs come in five rarities with perks and can be upgraded (C).
 - Up to 3 companions can stay with you and level up (G to keep someone you rescued).
 - Settlements can recruit and train soldiers, mages and healers.
+- Houses in the other settlements have jobs and can be improved to Lv 5: Blacksmith, Tavern, Market, Infirmary (Village), Alchemist, Barracks (Town), Gold Mine, Library (City). X and Z drink potions.
