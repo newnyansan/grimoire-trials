@@ -712,12 +712,12 @@ function finishAwaken(won){const g=G;if(won){sfx('win');S.awake=1;S.g.name='Awak
 function fixLoad(){if(!S.builds){const l=(S.load||[]).slice(0,4);S.builds=[{load:l,pas:''},{load:l.slice(),pas:''}];S.bi=0}
   S.bi=S.bi?1:0;S.builds.forEach(b=>{b.load=b.load.filter(i=>i<S.g.spells.length).slice(0,4);if(!b.load.length)b.load=S.g.spells.map((_,i)=>i).slice(0,4)});S.load=S.builds[S.bi].load}
 const PASSIVES=[['','None'],['Arcane Focus','+15% spell power'],['Mana Flow','+40% mana regen'],['Iron Skin','take 20% less damage'],['Swiftness','+20% speed, dash recharges 2× faster'],
-  ['Elemental Mastery','weakness hits deal 1.8× instead of 1.5×'],['Mana Armor','Mana Armor starts switched on']];
-function screenLoadout(){fixLoad();const b=S.builds[S.bi],tag={grant:'granted',forge:'forged'},K=['Q','E','R','F'];
+  ['Elemental Mastery','weakness hits deal 1.8× instead of 1.5×'],['Mana Armor','half of each hit costs mana instead of health']];
+function screenLoadout(){fixLoad();const b=S.builds[S.bi],tag={grant:'granted',forge:'forged'},K=['Q','E','Left click','Right click'];
   app.innerHTML=`<h1>Builds</h1><div class="card"><p class="mute">Equip up to 4 skills (Q, E, left click, right click) and 1 passive. Keep two builds and swap between them in battle with Tab.</p>
   ${[0,1].map(j=>`<button onclick="S.bi=${j};fixLoad();save();screenLoadout()" ${j===S.bi?'style="border-color:var(--acc)"':''}>Build ${j+1}${j===S.bi?' (editing)':''}</button>`).join('')}
-  ${loadPicker()}<p>Aiming: <button onclick="S.aim=({auto:'soft',soft:'mouse',mouse:'auto'})[S.aim||'auto'];save();screenLoadout()">${S.aim==='mouse'?'Mouse aim: spells fly toward your cursor':S.aim==='soft'?'Soft assist: spells angle toward the enemy you face':'Auto aim: spells lock onto the nearest enemy in any direction'}</button></p>
-  <p>Passive: <select onchange="S.builds[S.bi].pas=this.value;save()">${PASSIVES.filter(p=>p[0]!=='Mana Armor'||has('Mana Armor')).map(p=>`<option value="${p[0]}" ${b.pas===p[0]?'selected':''}>${p[0]||'None'}${p[0]?': '+p[1]:''}</option>`).join('')}</select></p>
+  ${loadPicker()}
+  <p>Passive: <select onchange="S.builds[S.bi].pas=this.value;save()">${PASSIVES.filter(p=>p[0]!=='Elemental Mastery'&&(p[0]!=='Mana Armor'||has('Mana Armor'))).map(p=>`<option value="${p[0]}" ${b.pas===p[0]?'selected':''}>${p[0]||'None'}${p[0]?': '+p[1]:''}</option>`).join('')}</select></p>
   ${S.g.spells.map((s,i)=>{const k=b.load.indexOf(i);return `<div><button onclick="toggleLoad(${i})">${k>=0?'['+K[k]+'] ✔ unequip':(LD.pick===i?'choose a key ↑':'+ equip')}</button> <b>${esc(s.name)}</b> <span class="tag">${tag[s.src]||(i<4?'starter':'forged')}</span> <span class="mute">${desc(s)}</span></div>`}).join('')}
   <button onclick="screenHub()">Done</button></div>`}
 function toggleLoad(i){const l=S.builds[S.bi].load,k=l.indexOf(i);if(k>=0){l[k]=null;LD.pick=null}else LD.pick=i;fixLoad();save();screenLoadout()}

@@ -46,3 +46,9 @@ A 3D open-world magic game that runs in the browser.
 - Armor: Battle Plate (health, less damage taken), Wind Cloak (health, speed), Archmage Robe (health, mana, mana recovery). Rare and better armor has a special trait.
 - Nine kinds of rings, from spell damage to faster recharge or stronger companions.
 - Found in crypts, treasure chests, on Champions and region bosses, and sometimes on normal enemies. Press C to manage your gear.
+
+## Mounts
+- Five wild animals live in the five regions (white dots on the map). Bring them that region's material and press F to tame them, then press V to ride.
+- Meadow Stag (jumps higher), Ember Boar (tramples enemies), Frost Wolf (fastest), Sky Griffin (hold Space to fly) and Spirit Fox (restores health and mana).
+- Your party rides along on horses. Casting a spell or taking a hit gets you off. Train mounts for more speed in the C menu.
+- Tab swaps between your two builds, and each build's passive works.
