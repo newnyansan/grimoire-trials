@@ -28,3 +28,9 @@ A 3D open-world magic game that runs in the browser.
 - Up to 3 companions can stay with you and level up (G to keep someone you rescued).
 - Settlements can recruit and train soldiers, mages and healers.
 - Houses in the other settlements have jobs and can be improved to Lv 5: Blacksmith, Tavern, Market, Infirmary (Village), Alchemist, Barracks (Town), Gold Mine, Library (City). X and Z drink potions.
+
+## Region bosses
+- Five bosses, each in its own lair (skull markers on the map, N): Oru Bramblehorn (Lv 5), Cindermaw (Lv 10), Isvar (Lv 16), Aurex (Lv 22), Mother Vesh (Lv 28). Press F at the lair to start.
+- Most attacks are marked on the ground first. Bosses get a second phase at half health and sometimes tire, taking 50% more damage.
+- First win: an Epic or better staff and a permanent relic. Rematches are 5 levels harder each time.
+- Waves pause during a boss fight, and losing one does not push the waves back.
