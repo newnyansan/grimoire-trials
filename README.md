@@ -6,7 +6,9 @@ A 3D open-world magic game that runs in the browser.
 
 - Take the Trial at the shrine to receive one of thousands of grimoires
 - Explore five regions, survive endless waves, clear Forgotten Crypts, rescue stranded villagers
-- Grow camps into villages, towns and cities; defend them from raids
+- Grow camps into villages, towns, cities, strongholds and capitals; defend them from raids
+- 15 kinds of town building that improve up to Lv 10, among them a Kitchen, Stables, Workshop, Temple, Enchanter, Explorers' Guild and Observatory. The main town gets them too once it grows into a City.
+- Town projects: paved roads, herb garden, spiked trench, ward lanterns, town square, alarm bell and hero statue. Manage it all at the town campfire.
 - Follow the quest chain to recover four Seal Shards and defeat Archmage Veyl
 - Collect grimoire page fragments and bind them into your own spells; forge, upgrade and build loadouts
 
