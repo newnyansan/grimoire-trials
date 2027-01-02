@@ -475,7 +475,7 @@ function upgradeGrimoire(g,r){const v=r();g.marks=v<.015?5:v<.12?4:3;
   const b=1+.06*(g.marks-3);g.mult*=b;g.spells.forEach(s=>s.power=Math.round(s.power*b));return g}
 
 // ---------- SOUND ----------
-let AC=null,muted=false,musT=null,musStep=0,musMode='town';try{muted=localStorage.getItem('mute')==='1'}catch(e){}
+let AC=null,muted=false,musT=null,musStep=0,musMode='town';try{muted=localStorage.getItem(new URLSearchParams(location.search).get('menu')?'grimoire3d_mute':'mute')==='1'}catch(e){}
 function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC}
 function tone(f,d,type,vol,slide){const a=AC;if(!a||muted)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type=type||'square';o.frequency.setValueAtTime(f,t);
   if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);g.gain.setValueAtTime(vol||.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d)}
@@ -487,7 +487,7 @@ const SFX={cast:()=>tone(620,.12,'square',.04,1.9),hit:()=>{noise(.06,.06);tone(
   swing:()=>noise(.07,.05),boss:()=>{tone(70,.9,'sawtooth',.09,.5);noise(.4,.06)},pick:()=>seq([880,1320],70,'triangle',.06),dash:()=>tone(520,.12,'sawtooth',.035,.4),win:()=>seq([523,659,784,659,784,1046],110)};
 let sfxT={};function sfx(n){if(!AC||muted)return;const now=performance.now();if(sfxT[n]&&now-sfxT[n]<40)return;sfxT[n]=now;try{SFX[n]()}catch(e){}}
 const SONGS={town:[[0,4,7,4],[5,9,12,9],[7,11,14,11],[0,4,7,12]],fight:[[0,3,7,3],[5,8,12,8],[3,7,10,7],[7,10,14,10]],boss:[[0,1,7,1],[0,3,6,3],[0,1,7,8],[6,3,1,0]]};
-function music(mode){musMode=mode;if(musT)return;musT=setInterval(()=>{if(muted||!AC||document.hidden)return;const s=SONGS[musMode],bar=s[(musStep>>2)%4],n=bar[musStep%4],base=musMode==='town'?220:musMode==='boss'?110:165;
+function music(mode){musMode=mode;if(document.body.classList.contains('embed')||new URLSearchParams(location.search).get('menu'))return;if(musT)return;musT=setInterval(()=>{if(muted||!AC||document.hidden)return;const s=SONGS[musMode],bar=s[(musStep>>2)%4],n=bar[musStep%4],base=musMode==='town'?220:musMode==='boss'?110:165;
   tone(base*Math.pow(2,n/12),.17,'triangle',.022);if(musStep%4===0)tone(base/2*Math.pow(2,bar[0]/12),.5,'sine',.035);musStep++},musMode==='boss'?150:190)}
 addEventListener('pointerdown',ac);
 
