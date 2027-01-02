@@ -21,6 +21,13 @@ A 3D open-world magic game that runs in the browser.
 - World events: race for a falling star, bring down a walking colossus, or guard a caravan on the road.
 - Smarter enemies: Shieldbearers block from the front, Shieldbreakers shatter shields, Hexweavers protect their friends, and squads attack together.
 - Your look (C, Look): robe, trim, cape, hat and hair colours, 14 hats, 10 auras and 10 spell colours, many earned from bosses, dungeons, lost stars and the tower.
+- Three difficulties (Relaxed, Normal, Hard) with better loot on Hard, and a perfect dodge that gives mana back
+- Elements that react with each other: 15 reactions to discover, and five places in the world that an element changes
+- A familiar that hatches from an egg, grows with you and takes one of ten forms, depending on its food and how you fight
+- Your own home to buy, expand and furnish, with a potion garden, a trophy wall and companions who live there
+- A magic academy: teach rescued villagers, send them on missions and fight in the yearly tournament
+- The Sunken Reach, a seventh region under the sea: swimming, air, currents, a dome town, three great pearls and the Drowned Queen
+- In a siege, soldiers hold a line outside the town and mages cast from the top of the walls
 - A short starting guide teaches new players the controls, and tips appear when something new comes up.
 - Settings (M): music and effects volume, and graphics on Auto, Low, Medium or High.
 - Gear and staffs are compared with both items fully upgraded, so a fresh find is judged fairly. You can switch to their current upgrades.
