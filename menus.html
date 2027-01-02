@@ -576,7 +576,7 @@ function screenPortal(){const st=story();
   <div class="card"><h2>Endless Trials</h2><p class="mute">Wave ${S.wave} (best ${S.best}). Biomes rotate every 5 waves.</p><button onclick="startFight()">Enter wave ${S.wave}</button></div>
   <div class="card"><h2>3D Open World <span class="tag">prototype</span></h2><p class="mute">Take your mage into a big 3D world: five regions, endless waves that grow stronger, and safe zones where you heal. Desktop with mouse and keyboard.</p><button onclick="save();location.href='3d.html'">Open the 3D world</button></div>
   <div class="card"><h2>Dungeon</h2><p class="mute">The Forgotten Crypt: open 3 treasure chests full of materials, then escape. Scales to your level.</p><button onclick="startDungeon()">Enter the crypt</button></div>
-  <div class="card"><h2>Rival</h2><p class="mute">${rivalLine()}</p>${rivalReady()&&(S.rivalWins||0)<5?'<button onclick="startRival()">Duel '+RIVAL+'</button>':''}</div>
+  <div class="card"><h2>Rival</h2><p class="mute">${rivalLine()}</p>${rivalReady()?'<button onclick="startRival()">Send word: meet me here</button>':''}</div>
   <button onclick="app.innerHTML=''">Close</button>`}
 function finishStory(won){const st=story(),g=G,w=Math.max(1,Math.min(5,g.story.r)*5+3);
   if(won){sfx('win');const xp=Math.round(25*Math.pow(1.22,w-1));g.msgs.unshift('Stage cleared! +'+xp+' XP');gainXP(xp);addStars(g.story.s===3||g.story.r>=5?5:3,g.msgs);
@@ -724,11 +724,12 @@ function screenHall(){const ri=rankIdx(),st=S.stars||0,n0=rankAt(ri),n1=rankAt(r
   <p class="mute">Ranks never end. Each one gives +3% damage, 1 merit point, gold and a Seal Fragment. Earn stars from waves (+2 every 5), story quests (+2), bounties (+1), daily goals (+2), weekly goals (+10), crypts (+3), raids and rescues (+1), region elites (+3), town sieges (+5), surviving the night (+2), the Pale Warden (+3), region bosses (+4, or +8 the first time) and your rival (+5).</p></div>
   <div class="card"><b>Merit points</b> <span style="color:${L?'#ffd27a':'var(--mute,#a79fb8)'}">${L} to spend</span>${Object.entries(MER).map(([k,q])=>`<div style="margin:4px 0"><button ${L>0?'':'disabled'} onclick="merAdd('${k}')">+1</button> <b>${q[0]} ${(S.merit||{})[k]||0}</b> <span class="mute">${q[1]} per point</span></div>`).join('')}${Object.values(S.merit||{}).some(x=>x)?'<button onclick="merReset()">Take all points back</button>':''}</div>
   <div class="card"><b>Squads</b>${S.squad?' · you serve the <b style="color:'+SQ[S.squad].col+'">'+SQ[S.squad].n+'</b>':''}${S.lv<5?'<p class="mute">Squads accept mages from level 5.</p>':Object.entries(SQ).map(([k,q])=>`<div style="margin:4px 0"><b style="color:${q.col}">${q.n}</b> <span class="mute">${q.d}</span> ${S.squad===k?'<span class="tag">your squad</span>':`<button onclick="joinSquad('${k}')">${S.squad?'Transfer (2 Seal Fragments)':'Join'}</button>`}</div>`).join('')}<p id="herr" style="color:var(--bad)"></p></div>
-  <div class="card"><b>Rival</b><p class="mute">${rivalLine()}</p>${rivalReady()&&(S.rivalWins||0)<5?'<button onclick="startRival()">Duel '+RIVAL+'</button>':''}</div><button onclick="app.innerHTML=''">Close</button>`}
+  <div class="card"><b>Rival</b><p class="mute">${rivalLine()}</p>${rivalReady()?'<button onclick="startRival()">Send word: meet me here</button>':''}</div><button onclick="app.innerHTML=''">Close</button>`}
 function joinSquad(k){if(S.lv<5)return;if(S.squad){S.mats=S.mats||{};if((S.mats[SEAL]||0)<2){$('herr').textContent='Transferring costs 2 Seal Fragments.';return}S.mats[SEAL]-=2}S.squad=k;sfx('level');save();screenHall()}
 const RIVAL='Kael';
-function rivalReady(){return S.lv>=6+4*(S.rivalWins||0)}
-function rivalLine(){const w=S.rivalWins||0;return w>=5?RIVAL+' admits you are the stronger mage. (Rival beaten 5 times.)':rivalReady()?RIVAL+', a rival mage whose element counters yours, waits at the Portal. "Let\'s see if you\'ve grown."':RIVAL+' is training. They will challenge you again at level '+(6+4*w)+'.'}
+function rivalAt(){const w=S.rivalWins||0;return w<5?6+4*w:Math.max(26,((S.kael||{}).last||0)+3)}
+function rivalReady(){return S.lv>=rivalAt()}
+function rivalLine(){const w=S.rivalWins||0;const k=S.kael||{},f=k.f||0,nx=rivalAt(),t=w?'Duels won: '+w+'. Friendship: '+(f>=2?'strong':f>0?'growing':f<0?'cold':'none yet')+'. ':'';return t+(rivalReady()?RIVAL+', a rival mage whose element counters yours, is waiting near one of your towns. Look for the purple star on the map (N).':RIVAL+' is training. You will meet again at level '+nx+'.')}
 function startRival(){if(!rivalReady())return;startFight({w:6+(S.rivalWins||0)*5,obj:'boss',rival:1})}
 function startDungeon(){startFight({w:Math.max(3,Math.min(S.lv,30)),obj:'chests',dungeon:1})}
 function chestLoot(q){S.mats=S.mats||{};for(let i=0;i<3;i++){const k=MATS[Math.floor(Math.random()*5)];S.mats[k]=(S.mats[k]||0)+1;pop({x:q.x,y:q.y-10*i},'+1 '+k,'#9ad7ff')}

@@ -5,7 +5,7 @@ A 3D open-world magic game that runs in the browser.
 **▶ [Play it live](https://newnyansan.github.io/grimoire-trials/)** (desktop, mouse + keyboard)
 
 - Take the Trial at the shrine to receive one of thousands of grimoires
-- Explore five regions, survive endless waves, clear Forgotten Crypts, rescue stranded villagers
+- Explore five regions and the islands above them, survive endless waves, clear Forgotten Crypts, rescue stranded villagers
 - Grow camps into villages, towns, cities, strongholds and capitals; defend them from raids
 - 15 kinds of town building that improve up to Lv 10, among them a Kitchen, Stables, Workshop, Temple, Enchanter, Explorers' Guild and Observatory. The main town gets them too once it grows into a City.
 - Town projects: paved roads, herb garden, spiked trench, ward lanterns, town square, alarm bell and hero statue. Manage it all at the town campfire.
@@ -15,6 +15,12 @@ A 3D open-world magic game that runs in the browser.
 - Region dungeons: one indoor dungeon per region, entered through a stone gate marked on the map. Each has four rooms that play differently (ambushes, trap halls, light puzzles, false floors, watching statues, braziers, beating hearts), a place to rest, and its own boss with a ring found nowhere else. Progress is saved room by room, and every clear makes the next one harder
 - Music: every region has its own tune, which changes in towns, at night, in fights and at festivals, and returns darker in the dungeon and faster for bosses. Press M for music and effects volume
 - Secrets: a hidden cave, a musical stone circle and five lost stars in every region, each with a permanent bonus. The Secrets tab in the quest log (J) gives hints.
+- Sky islands: a sixth region above the clouds. Learn Flight (level 10) and ride the Skywind up to Cloudhaven. Free three wind chimes from Kite Rays, Thunderlings and Cloudhorn Rams, find chests on rocks only flyers can reach, and face Zephyrion, the Storm Coil. Flying costs no mana up there.
+- Endless Tower: floor after floor, each with a random rule such as "No Shields", "Lights Out" or "Powder Floor", a guardian every fifth floor and a best-floor record. You keep what you win.
+- Kael, a rival mage with their own spells, waits near your towns, grows with you, and can become a friend who fights beside you.
+- World events: race for a falling star, bring down a walking colossus, or guard a caravan on the road.
+- Smarter enemies: Shieldbearers block from the front, Shieldbreakers shatter shields, Hexweavers protect their friends, and squads attack together.
+- Your look (C, Look): robe, trim, cape, hat and hair colours, 14 hats, 10 auras and 10 spell colours, many earned from bosses, dungeons, lost stars and the tower.
 - A short starting guide teaches new players the controls, and tips appear when something new comes up.
 - Settings (M): music and effects volume, and graphics on Auto, Low, Medium or High.
 - Gear and staffs are compared with both items fully upgraded, so a fresh find is judged fairly. You can switch to their current upgrades.
