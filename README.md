@@ -14,6 +14,9 @@ A 3D open-world magic game that runs in the browser.
 - Region stories: a leader in each of the five towns tells a tale in four chapters (trails to follow, thieves to catch, riddles, things to defend, friends to walk home), ending in a fight with its own monster and a permanent keepsake. Press J and open Region stories to follow them
 - Region dungeons: one indoor dungeon per region, entered through a stone gate marked on the map. Each has four rooms that play differently (ambushes, trap halls, light puzzles, false floors, watching statues, braziers, beating hearts), a place to rest, and its own boss with a ring found nowhere else. Progress is saved room by room, and every clear makes the next one harder
 - Music: every region has its own tune, which changes in towns, at night, in fights and at festivals, and returns darker in the dungeon and faster for bosses. Press M for music and effects volume
+- Secrets: a hidden cave, a musical stone circle and five lost stars in every region, each with a permanent bonus. The Secrets tab in the quest log (J) gives hints.
+- A short starting guide teaches new players the controls, and tips appear when something new comes up.
+- Settings (M): music and effects volume, and graphics on Auto, Low, Medium or High.
 - Gear and staffs are compared with both items fully upgraded, so a fresh find is judged fairly. You can switch to their current upgrades.
 - Town life: townsfolk and children who work, chat and sit by the fire at night. People marked **!** ask for small favours (press F), which earn friendship hearts that strengthen the town.
 - Every few days there is a market day with a travelling trader, a swap stall and honey cakes, or a festival with a Lantern Hunt, a Ring Race, dancing and fireworks. The quest log (J) shows what is next.
