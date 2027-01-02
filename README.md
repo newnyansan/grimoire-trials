@@ -9,6 +9,8 @@ A 3D open-world magic game that runs in the browser.
 - Grow camps into villages, towns, cities, strongholds and capitals; defend them from raids
 - 15 kinds of town building that improve up to Lv 10, among them a Kitchen, Stables, Workshop, Temple, Enchanter, Explorers' Guild and Observatory. The main town gets them too once it grows into a City.
 - Town projects: paved roads, herb garden, spiked trench, ward lanterns, town square, alarm bell and hero statue. Manage it all at the town campfire.
+- Town life: townsfolk and children who work, chat and sit by the fire at night. People marked **!** ask for small favours (press F), which earn friendship hearts that strengthen the town.
+- Every few days there is a market day with a travelling trader, a swap stall and honey cakes, or a festival with a Lantern Hunt, a Ring Race, dancing and fireworks. The quest log (J) shows what is next.
 - Follow the quest chain to recover four Seal Shards and defeat Archmage Veyl
 - Collect grimoire page fragments and bind them into your own spells; forge, upgrade and build loadouts
 
