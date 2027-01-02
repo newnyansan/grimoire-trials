@@ -11,6 +11,7 @@ A 3D open-world magic game that runs in the browser.
 - Town projects: paved roads, herb garden, spiked trench, ward lanterns, town square, alarm bell and hero statue. Manage it all at the town campfire.
 - Every region builds in its own style: meadow cottages, basalt forts with lava light in Ember, snowy log lodges in Frost, marble halls with golden domes in the Ruins and glowing mushroom huts in the Swamp. Walls, towers, keeps, lamps and roads match.
 - Townsfolk, stall keepers, guards and town mages wear the clothes of their region and talk about life there: farmers, smiths, fur-clad hunters, scholars and mushroom foragers.
+- Region stories: a leader in each of the five towns tells a tale in four chapters (trails to follow, thieves to catch, riddles, things to defend, friends to walk home), ending in a fight with its own monster and a permanent keepsake. Press J and open Region stories to follow them
 - Gear and staffs are compared with both items fully upgraded, so a fresh find is judged fairly. You can switch to their current upgrades.
 - Town life: townsfolk and children who work, chat and sit by the fire at night. People marked **!** ask for small favours (press F), which earn friendship hearts that strengthen the town.
 - Every few days there is a market day with a travelling trader, a swap stall and honey cakes, or a festival with a Lantern Hunt, a Ring Race, dancing and fireworks. The quest log (J) shows what is next.
